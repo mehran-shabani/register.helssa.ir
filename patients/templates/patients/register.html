@@ -412,8 +412,39 @@
                     <h2 id="footer-contact-title" class="bottom-social-cta__title">تماس با ما</h2>
                     <span class="bottom-social-cta__text">سوالی داری؟</span>
                 </div>
-                <a class="bottom-social-cta__link bottom-social-cta__link--phone" href="tel:{{ contact_telephone }}" aria-label="تماس و پیگیری ثبت‌نام با درمانگاه">
-                    <span>تماس و پیگیری ثبت‌نام: {{ contact_telephone_display }}</span>
+                <div class="bottom-social-cta__contact-actions" aria-label="راه‌های ارتباط تلفنی با درمانگاه">
+                    <a
+                        class="bottom-social-cta__link"
+                        href="sms:{{ contact_telephone }}"
+                        aria-label="ارسال پیامک به درمانگاه"
+                        data-track-click="contact_sms_click"
+                        data-cta-location="footer_contact"
+                    >
+                        <span>پیامک</span>
+                    </a>
+                    <a
+                        class="bottom-social-cta__link"
+                        href="tel:{{ contact_telephone }}"
+                        aria-label="تماس تلفنی با درمانگاه"
+                        data-track-click="contact_call_click"
+                        data-cta-location="footer_contact"
+                    >
+                        <span>تماس</span>
+                    </a>
+                </div>
+                <a
+                    class="bottom-social-cta__link bottom-social-cta__link--blog"
+                    href="https://api.medogram.ir/blog/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="مطالعه مجله سلامت هلسا"
+                    data-track-click="health_magazine_click"
+                    data-cta-location="footer_contact"
+                >
+                    <svg class="bottom-social-cta__svg" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                        <path d="M5.2 3.5h9.1a3 3 0 0 1 3 3v14H8.2a3 3 0 0 1-3-3v-14Zm3 13.8h9.1M8.6 7.5h5.3M8.6 11h5.3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
+                    </svg>
+                    <span>مجله سلامت هلسا</span>
                 </a>
                 <nav class="bottom-social-cta__links" aria-label="لینک‌های پیام‌رسان هلسا">
                     <a class="bottom-social-cta__link" href="https://ble.ir/helssaaa" target="_blank" rel="noopener noreferrer" aria-label="پرسش از هلسا در پیام‌رسان بله">

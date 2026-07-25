@@ -1535,6 +1535,12 @@ body > * {
     gap: 0.35rem;
 }
 
+.bottom-social-cta__contact-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
 .bottom-social-cta__link {
     display: inline-flex;
     min-width: 3.55rem;
@@ -1586,6 +1592,10 @@ body > * {
 .bottom-social-cta__link:focus .bottom-social-cta__svg path:last-child,
 .bottom-social-cta__link:focus-visible .bottom-social-cta__svg path:last-child {
     stroke: var(--primary-strong);
+}
+
+.bottom-social-cta__link--blog .bottom-social-cta__svg path {
+    stroke: currentColor;
 }
 
 .site-footer {
@@ -1879,6 +1889,7 @@ body > * {
         border-radius: var(--radius-control);
     }
 
+    .bottom-social-cta__contact-actions,
     .bottom-social-cta__links {
         flex: 0 0 auto;
     }
