@@ -1,3 +1,5 @@
+import re
+
 from django import forms
 
 from .models import Patient
@@ -5,6 +7,20 @@ from .models import Patient
 
 DUPLICATE_MOBILE_ERROR = "این شماره قبلاً ثبت شده است."
 DUPLICATE_NATIONAL_CODE_ERROR = "این کد ملی قبلاً ثبت شده است."
+PERSIAN_ARABIC_DIGITS = str.maketrans(
+    "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩",
+    "01234567890123456789",
+)
+IDENTIFIER_SEPARATORS_RE = re.compile(
+    r"[\s\-‐‑–—()（）./_,،٬\u200c\u200e\u200f]+"
+)
+
+
+def normalize_numeric_identifier(value):
+    """Normalize Persian/Arabic digits and common visual separators."""
+
+    normalized = str(value or "").translate(PERSIAN_ARABIC_DIGITS)
+    return IDENTIFIER_SEPARATORS_RE.sub("", normalized)
 
 
 class PatientRegistrationForm(forms.ModelForm):
@@ -33,8 +49,9 @@ class PatientRegistrationForm(forms.ModelForm):
                 "aria-describedby": "national-code-help",
                 "dir": "ltr",
                 "inputmode": "numeric",
-                "maxlength": "10",
+                "maxlength": "16",
                 "placeholder": "1234567890",
+                "data-normalize-digits": "true",
             }
         ),
         error_messages={"required": "کد ملی را وارد کنید."},
@@ -49,8 +66,9 @@ class PatientRegistrationForm(forms.ModelForm):
                 "aria-describedby": "mobile-help",
                 "dir": "ltr",
                 "inputmode": "numeric",
-                "maxlength": "11",
+                "maxlength": "17",
                 "placeholder": "09123456789",
+                "data-normalize-digits": "true",
             }
         ),
         error_messages={"required": "شماره موبایل را وارد کنید."},
@@ -61,7 +79,7 @@ class PatientRegistrationForm(forms.ModelForm):
         fields = ["first_name", "last_name", "national_code", "mobile"]
 
     def clean_mobile(self):
-        mobile = self.cleaned_data["mobile"]
+        mobile = normalize_numeric_identifier(self.cleaned_data["mobile"])
 
         if len(mobile) != 11:
             raise forms.ValidationError("شماره را ۱۱ رقمی وارد کنید.")
@@ -78,7 +96,7 @@ class PatientRegistrationForm(forms.ModelForm):
         return mobile
 
     def clean_national_code(self):
-        national_code = self.cleaned_data["national_code"]
+        national_code = normalize_numeric_identifier(self.cleaned_data["national_code"])
 
         if len(national_code) != 10:
             raise forms.ValidationError("کد ملی را ۱۰ رقمی وارد کنید.")

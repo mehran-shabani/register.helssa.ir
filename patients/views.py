@@ -42,12 +42,12 @@ CANONICAL_URL = "https://register.helssa.ir/"
 ONLINE_VISIT_URL = "https://order.helssa.ir"
 SOCIAL_PROFILE_URLS = ["https://ble.ir/helssaaa", "https://eitaa.ir/helssaaa"]
 CONTACT_TELEPHONE = "+989961733668"
-SHARE_TITLE = "ثبت‌نام پزشک خانواده و ویزیت آنلاین | درمانگاه ولیعصر صغاد"
+SHARE_TITLE = "ثبت‌نام پزشک خانواده صغاد | درمانگاه ولیعصر"
 SHARE_DESCRIPTION = (
     "در درمانگاه ولیعصر صغاد، ثبت‌نام پزشک خانواده دکتر حسین شبانی را آنلاین انجام دهید "
     "و برای پیگیری سلامت خانواده از امکان ویزیت آنلاین استفاده کنید."
 )
-SHARE_IMAGE_PATH = "patients/images/share-logo.png"
+SHARE_IMAGE_PATH = "patients/images/share-register.png"
 SITE_LOGO_PATH = "patients/images/site-logo.png"
 APK_DOWNLOAD_FILENAME = "helssa.apk"
 APK_DOWNLOAD_DIR = settings.BASE_DIR / "down"
@@ -61,6 +61,9 @@ ENGAGEMENT_EVENT_TYPES = {
     VisitEvent.EVENT_SCROLL_DEPTH,
     VisitEvent.EVENT_ONLINE_VISIT_CTA_CLICK,
     VisitEvent.EVENT_ONLINE_VISIT_CARD_CTA_CLICK,
+    VisitEvent.EVENT_CONTACT_CALL_CLICK,
+    VisitEvent.EVENT_CONTACT_SMS_CLICK,
+    VisitEvent.EVENT_HEALTH_MAGAZINE_CLICK,
 }
 ENGAGEMENT_METADATA_KEYS = {"section", "depth", "field_name", "cta_location"}
 
@@ -550,6 +553,8 @@ def register_patient(request):
         },
         "inLanguage": "fa-IR",
     }
+    if share_meta["image"]:
+        structured_data["image"] = share_meta["image"]
 
     now = timezone.localtime()
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)

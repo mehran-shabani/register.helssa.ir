@@ -4,13 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="google-site-verification" content="XPOp_n3bBmtHXVt-QWmV12-DDv91i9T9ipjoABypTmw" />
-
-    <!-- Browser theme color -->
-    <meta name="theme-color" content="#0f766e">
-    <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: dark)">
-    <meta name="msapplication-navbutton-color" content="#0f766e">
+    <meta name="google-site-verification" content="XPOp_n3bBmtHXVt-QWmV12-DDv91i9T9ipjoABypTmw">
+    <meta name="theme-color" content="#153c68">
+    <meta name="msapplication-navbutton-color" content="#153c68">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
     <title>{{ share_meta.title }}</title>
@@ -43,202 +39,183 @@
 
     <script type="application/ld+json">{{ structured_data_json|safe }}</script>
 
+    <link
+        rel="preload"
+        href="{% static 'patients/fonts/vazirmatn.woff2' %}"
+        as="font"
+        type="font/woff2"
+        crossorigin
+    >
     <link rel="stylesheet" href="{% static 'patients/css/style.css' %}">
+    <script defer src="{% static 'patients/js/register.js' %}"></script>
 </head>
 <body>
     <div class="scroll-progress" aria-hidden="true"></div>
 
-    <a class="sticky-register-cta" href="#registration-form" data-sticky-cta data-track-click="sticky_cta_click" data-cta-location="sticky_bar">
-        <span>ثبت‌نام سریع</span>
+    <a
+        class="sticky-register-cta"
+        href="#registration-form"
+        data-sticky-cta
+        data-track-click="sticky_cta_click"
+        data-cta-location="sticky_bar"
+    >
+        <span>شروع ثبت‌نام</span>
         <strong>کمتر از یک دقیقه</strong>
     </a>
 
     <main class="registration-page" data-analytics-url="{% url 'patients:analytics_event' %}">
-        <section class="hero" aria-labelledby="page-title" data-track-section="hero">
-            {% if site_logo %}
-                <img class="hero__logo reveal" src="{{ site_logo.url }}" alt="{{ site_logo.alt }}" width="96" height="96">
-            {% endif %}
+        <header class="site-header">
+            <a class="site-brand" href="#top">
+                {% if site_logo %}
+                    <img src="{{ site_logo.url }}" alt="" width="58" height="58">
+                {% endif %}
+                <span>
+                    <strong>درمانگاه ولیعصر صغاد</strong>
+                    <small>پزشک خانواده دکتر حسین شبانی</small>
+                </span>
+            </a>
 
-            <div class="hero__kicker reveal reveal--delay-1">
-                <span class="hero__badge">ثبت‌نام فعال پزشک خانواده صغاد</span>
-                <span class="hero__status-dot">پاسخگویی درمانگاه</span>
-            </div>
+            <a
+                class="header-contact"
+                href="tel:{{ contact_telephone }}"
+                data-track-click="contact_call_click"
+                data-cta-location="header_contact"
+            >
+                <span>تماس با درمانگاه</span>
+                <strong dir="ltr">{{ contact_telephone_display }}</strong>
+            </a>
+        </header>
 
-            <h1 id="page-title" class="reveal reveal--delay-2">{{ share_meta.site_name }}</h1>
-
-            <p class="hero__lead reveal reveal--delay-3">
-                همین حالا اطلاعات اولیه را ثبت کنید؛ درمانگاه ولیعصر صغاد برای تکمیل فرآیند با شما تماس می‌گیرد.
-                فرم کوتاه است، پیگیری واقعی است، و هزینه خدمات با تعرفه دولتی مدیریت می‌شود.
-            </p>
-
-            <div class="hero__actions reveal reveal--delay-4" aria-label="اقدام سریع">
-                <a class="hero__button" href="#registration-form" data-track-click="hero_cta_click" data-cta-location="hero_primary">شروع ثبت‌نام سریع</a>
-                <a class="hero__button hero__button--online-visit" href="{% url 'patients:order_redirect' %}" data-track-click="online_visit_cta_click" data-cta-location="hero_online_visit">ویزیت آنلاین</a>
-                <span class="hero__note">کمتر از یک دقیقه زمان می‌برد.</span>
-            </div>
-
-            <ul class="hero__quick-points reveal reveal--delay-4" aria-label="نکات مهم ثبت‌نام">
-                <li>بدون مراجعه حضوری برای شروع</li>
-                <li>نمایش نتیجه ثبت در لحظه</li>
-                <li>تماس درمانگاه برای تکمیل پرونده</li>
-            </ul>
-
-            <div class="hero__visual hero__visual--brand reveal reveal--delay-5" data-parallax="0.12" aria-hidden="true">
-                <div class="brand-orbit">
-                    <span class="brand-orbit__pulse"></span>
-                    <span class="brand-orbit__ring brand-orbit__ring--outer"></span>
-                    <span class="brand-orbit__ring brand-orbit__ring--inner"></span>
-                    <div class="brand-orbit__center">
-                        <strong>۱ دقیقه</strong>
-                    </div>
-                    <div class="brand-orbit__floating-copy">
-                        <span>تعرفه دولتی</span>
-                        <span>پیگیری درمانگاه</span>
-                        <span>ثبت سریع</span>
-                    </div>
+        <section id="top" class="hero" aria-labelledby="page-title" data-track-section="hero">
+            <div class="hero__content">
+                <div class="hero__kicker reveal">
+                    <span class="eyebrow">ثبت‌نام فعال پزشک خانواده صغاد</span>
+                    <span class="availability-badge">
+                        <i aria-hidden="true"></i>
+                        پاسخگویی درمانگاه
+                    </span>
                 </div>
-            </div>
 
-            <div class="stats-strip reveal reveal--delay-5" aria-label="آمار ثبت‌نام">
-                <div class="stats-card stats-card--primary">
-                    <span class="stats-card__label">افراد ثبت‌نام‌شده</span>
-                    <strong class="stats-card__number" data-counter data-target="{{ stats.community_count }}">۰</strong>
-                    <span class="stats-card__caption">نفر</span>
-                </div>
-                <div class="stats-card stats-card--today">
-                    <span class="stats-card__label">ثبت‌نام امروز</span>
-                    <strong class="stats-card__number stats-card__number--small" data-counter data-target="{{ stats.today_count }}">۰</strong>
-                    <span class="stats-card__caption">نفر</span>
-                </div>
-            </div>
+                <h1 id="page-title" class="reveal reveal--delay-1">
+                    ثبت‌نام پزشک خانواده در صغاد؛
+                    <span>ساده، سریع و قابل پیگیری</span>
+                </h1>
 
-        </section>
-
-        <section class="urgency-strip reveal reveal--delay-6" aria-labelledby="urgency-title" data-track-section="why-now">
-            <p class="eyebrow">چرا الان؟</p>
-            <h2 id="urgency-title">هرچه زودتر ثبت کنید، پیگیری درمانگاه زودتر شروع می‌شود.</h2>
-            <p>اطلاعات اولیه شما برای تماس، بررسی و تکمیل ثبت‌نام استفاده می‌شود؛ لازم نیست برای شروع فرآیند حضوری مراجعه کنید.</p>
-        </section>
-
-        <section class="promo-panel reveal reveal--delay-6" aria-labelledby="promo-title" data-track-section="benefits">
-            <div class="promo-panel__header">
-                <p class="eyebrow">مزیت‌های واقعی</p>
-                <h2 id="promo-title">خدمات منظم‌تر، هزینه کمتر، پیگیری واقعی سلامت خانواده</h2>
-                <p>
-                    با ثبت‌نام در طرح پزشک خانواده دکتر حسین شبانی، دسترسی شما به خدمات درمانی
-                    درمانگاه ولیعصر صغاد ساده‌تر و قابل پیگیری‌تر می‌شود.
+                <p class="hero__lead reveal reveal--delay-2">
+                    اطلاعات اولیه را آنلاین ثبت کنید؛ درمانگاه ولیعصر صغاد برای تکمیل فرآیند
+                    با شما تماس می‌گیرد. خدمات با تعرفه دولتی و پیگیری واقعی سلامت خانواده ارائه می‌شود.
                 </p>
+
+                <div class="hero__actions reveal reveal--delay-3">
+                    <a
+                        class="button button--primary"
+                        href="#registration-form"
+                        data-track-click="hero_cta_click"
+                        data-cta-location="hero_primary"
+                    >
+                        شروع ثبت‌نام اولیه
+                    </a>
+                    <a
+                        class="button button--secondary"
+                        href="{% url 'patients:order_redirect' %}"
+                        data-track-click="online_visit_cta_click"
+                        data-cta-location="hero_online_visit"
+                    >
+                        ویزیت آنلاین
+                    </a>
+                </div>
+
+                <ul class="hero__quick-points reveal reveal--delay-3" aria-label="مزیت‌های ثبت‌نام">
+                    <li>بدون مراجعه حضوری برای شروع</li>
+                    <li>نمایش نتیجه ثبت در لحظه</li>
+                    <li>تماس درمانگاه برای تکمیل پرونده</li>
+                </ul>
             </div>
 
-            <div class="benefit-grid" aria-label="مزایای طرح">
-                <article class="benefit-card">
-                    <span class="benefit-card__icon" aria-hidden="true">۱</span>
-                    <h3>تعرفه دولتی</h3>
-                    <p>دریافت خدمات درمانی با هزینه کمتر و قابل پیش‌بینی‌تر.</p>
+            <figure class="hero__media reveal reveal--delay-2">
+                <picture>
+                    <source
+                        media="(max-width: 720px)"
+                        srcset="{% static 'patients/images/family-hero-720.webp' %}"
+                        width="720"
+                        height="540"
+                    >
+                    <img
+                        src="{% static 'patients/images/family-hero-1280.webp' %}"
+                        srcset="
+                            {% static 'patients/images/family-hero-720.webp' %} 720w,
+                            {% static 'patients/images/family-hero-1280.webp' %} 1280w
+                        "
+                        sizes="(max-width: 900px) calc(100vw - 28px), 520px"
+                        alt=""
+                        width="1280"
+                        height="960"
+                        fetchpriority="high"
+                        decoding="async"
+                    >
+                </picture>
+                <figcaption>
+                    <span>مراقبت از تمام اعضای خانواده</span>
+                    <strong>از ثبت اولیه تا پیگیری درمانگاه</strong>
+                </figcaption>
+            </figure>
+
+            <div class="stats-strip reveal reveal--delay-3" aria-label="آمار ثبت‌نام">
+                <article class="stats-card stats-card--primary">
+                    <span class="stats-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M8.2 11.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Zm7.6-.8a2.7 2.7 0 1 0 0-5.4 2.7 2.7 0 0 0 0 5.4ZM2.8 19.2a5.4 5.4 0 0 1 10.8 0m-.3-.8a4.6 4.6 0 0 1 7.9.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="stats-card__copy">
+                        <small>افراد ثبت‌نام‌شده</small>
+                        <strong data-counter data-target="{{ stats.community_count }}">۰</strong>
+                    </span>
+                    <span class="stats-card__unit">نفر</span>
                 </article>
-                <article class="benefit-card">
-                    <span class="benefit-card__icon" aria-hidden="true">۲</span>
-                    <h3>خدمت‌رسانی ۱۶ ساعته</h3>
-                    <p>دسترسی منظم‌تر به خدمات پزشکی در بازه زمانی گسترده‌تر.</p>
+
+                <article class="stats-card">
+                    <span class="stats-card__icon stats-card__icon--warm" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M7 3.8v3M17 3.8v3M4.2 9.2h15.6M5.8 5.5h12.4a1.6 1.6 0 0 1 1.6 1.6v11.1a1.6 1.6 0 0 1-1.6 1.6H5.8a1.6 1.6 0 0 1-1.6-1.6V7.1a1.6 1.6 0 0 1 1.6-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <span class="stats-card__copy">
+                        <small>ثبت‌نام امروز</small>
+                        <strong data-counter data-target="{{ stats.today_count }}">۰</strong>
+                    </span>
+                    <span class="stats-card__unit">نفر</span>
                 </article>
-                <article class="benefit-card">
-                    <span class="benefit-card__icon" aria-hidden="true">۳</span>
-                    <h3>پاسخگویی آنلاین</h3>
-                    <p>پاسخگویی شبانه‌روزی ویژه افراد ثبت‌نام‌شده در طرح.</p>
-                </article>
-                <article class="benefit-card">
-                    <span class="benefit-card__icon" aria-hidden="true">۴</span>
-                    <h3>پیگیری سلامت</h3>
-                    <p>پیگیری مستمر وضعیت سلامت فرد و خانواده پس از ثبت‌نام.</p>
-                </article>
+
+                <div class="stats-assurance">
+                    <strong>فرم کوتاه و نتیجه فوری</strong>
+                    <span>شروع پیگیری پس از ثبت موفق</span>
+                </div>
             </div>
         </section>
 
         <section
-            class="online-visit-card reveal reveal--delay-7"
-            aria-labelledby="online-visit-title"
-            data-track-section="online-visit"
+            id="registration-form"
+            class="form-card reveal"
+            aria-labelledby="form-title"
+            data-track-section="form"
         >
-            <div class="online-visit-card__copy">
-                <p class="eyebrow">ویزیت آنلاین</p>
-                <h2 id="online-visit-title">ویزیت آنلاین درمانگاه ولیعصر صغاد</h2>
-                <p>برای دریافت ویزیت آنلاین و پیگیری خدمات درمانی، وارد وب‌اپ هلسا شوید.</p>
-            </div>
-            <a
-                class="online-visit-card__button"
-                href="{% url 'patients:order_redirect' %}"
-                data-track-click="online_visit_card_cta_click"
-                data-cta-location="online_visit_card"
-            >
-                ورود به ویزیت آنلاین
-            </a>
-        </section>
-
-        <section class="flow-section" aria-labelledby="flow-title" data-track-section="flow">
-            <div class="flow-section__copy reveal">
-                <p class="eyebrow">مسیر ثبت‌نام</p>
-                <h2 id="flow-title">ثبت اطلاعات، بررسی، تماس درمانگاه</h2>
-                <p>
-                    مراحل ثبت‌نام کوتاه و مشخص است؛ پس از تکمیل فرم، پیگیری درمانگاه از روی اطلاعات ثبت‌شده انجام می‌شود.
-                </p>
-            </div>
-
-            <div class="flow-track" aria-label="مراحل ثبت‌نام">
-                <article class="flow-step reveal" data-step="01">
-                    <span class="flow-step__icon" aria-hidden="true">
-                        <svg class="icon" viewBox="0 0 24 24" focusable="false">
-                            <path d="M5 4.5h14v15H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                            <path d="M8 8.5h8M8 12h8M8 15.5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                        </svg>
+            <div class="section-heading section-heading--form">
+                <div>
+                    <p class="eyebrow">ثبت اطلاعات در کمتر از یک دقیقه</p>
+                    <h2 id="form-title">ثبت‌نام اولیه بیمار</h2>
+                    <p>چهار مشخصه را وارد کنید؛ برای تکمیل فرآیند با شما تماس می‌گیریم.</p>
+                </div>
+                <div class="form-assurance" aria-label="اطمینان ثبت‌نام">
+                    <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                        <path d="M12 3.5 19 6v5.1c0 4.3-2.8 7.8-7 9.4-4.2-1.6-7-5.1-7-9.4V6l7-2.5Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                        <path d="m8.8 12 2.1 2.1 4.5-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>
+                        <strong>ثبت امن اطلاعات</strong>
+                        فقط برای تماس و پیگیری درمانگاه
                     </span>
-                    <h3>ورود مشخصات</h3>
-                    <p>نام، کد ملی و شماره موبایل را در چند ثانیه وارد می‌کنید.</p>
-                </article>
-
-                <article class="flow-step reveal" data-step="02">
-                    <span class="flow-step__icon" aria-hidden="true">
-                        <svg class="icon" viewBox="0 0 24 24" focusable="false">
-                            <path d="m5 12.4 4.2 4.2L19 6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                        </svg>
-                    </span>
-                    <h3>ثبت امن</h3>
-                    <p>اطلاعات تکراری بررسی می‌شود و نتیجه ثبت همان لحظه نمایش داده می‌شود.</p>
-                </article>
-
-                <article class="flow-step reveal" data-step="03">
-                    <span class="flow-step__icon" aria-hidden="true">
-                        <svg class="icon" viewBox="0 0 24 24" focusable="false">
-                            <path d="M7.4 5.2 9 8.8l-1.4 1.4c1 2 2.4 3.4 4.4 4.4l1.4-1.4 3.6 1.6-.6 3.2c-.2 1-1.1 1.7-2.1 1.6C8.5 19.1 4.9 15.5 4.4 9.7c-.1-1 .6-1.9 1.6-2.1l1.4-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                        </svg>
-                    </span>
-                    <h3>تماس درمانگاه</h3>
-                    <p>برای تکمیل فرآیند، درمانگاه با شماره ثبت‌شده تماس می‌گیرد.</p>
-                </article>
-            </div>
-        </section>
-
-        <section class="trust-panel reveal" aria-labelledby="trust-title" data-track-section="trust">
-            <div>
-                <p class="eyebrow">اعتماد و پیگیری درمانگاه</p>
-                <h2 id="trust-title">ثبت اولیه است؛ تصمیم نهایی با تماس و تکمیل اطلاعات انجام می‌شود.</h2>
-            </div>
-            <ul>
-                <li>اطلاعات شما برای تماس درمانگاه و پیگیری ثبت‌نام استفاده می‌شود.</li>
-                <li>پس از ثبت موفق، پیام تأیید را همین‌جا می‌بینید.</li>
-                <li>خطای پیامک یا سرویس بیرونی مانع ثبت اطلاعات شما نمی‌شود.</li>
-            </ul>
-        </section>
-
-        <section id="registration-form" class="form-card reveal reveal--delay-7" aria-labelledby="form-title" data-track-section="form">
-            <div class="form-card__header">
-                <p class="eyebrow">فرم ثبت اطلاعات</p>
-                <h2 id="form-title">ثبت‌نام اولیه بیمار</h2>
-                <p>فقط چند مشخصه لازم است؛ پس از ثبت، جهت تکمیل فرآیند با شما تماس گرفته می‌شود.</p>
-            </div>
-
-            <div class="form-assurance" aria-label="اطمینان ثبت‌نام">
-                <span>اطلاعات فقط برای تماس درمانگاه استفاده می‌شود.</span>
-                <strong>شروع پیگیری پس از ثبت موفق</strong>
+                </div>
             </div>
 
             <div class="form-progress" aria-label="پیشرفت تکمیل فرم">
@@ -248,510 +225,357 @@
                 <strong data-form-progress-text>۰ از ۴ بخش تکمیل شده</strong>
             </div>
 
+            {% if form.non_field_errors %}
+                <ul class="field-errors field-errors--alert" role="alert">
+                    {% for error in form.non_field_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
             <form class="registration-form" method="post" novalidate data-registration-form>
                 {% csrf_token %}
 
-                <div class="form-field reveal reveal--delay-5" data-progress-field="first_name">
+                <div
+                    class="form-field{% if form.first_name.errors %} has-error{% endif %}"
+                    data-progress-field="first_name"
+                >
                     <label for="{{ form.first_name.id_for_label }}">
-                        <svg class="icon form-field__icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                            <path d="M12 12.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M4.8 20.1a7.2 7.2 0 0 1 14.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                            <path d="M12 12.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2ZM4.8 20.1a7.2 7.2 0 0 1 14.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                         </svg>
                         نام
                     </label>
-
                     {{ form.first_name }}
-
                     {% if form.first_name.errors %}
-                        <ul class="field-errors" aria-label="خطاهای نام">
-                            {% for error in form.first_name.errors %}
-                                <li>
-                                    <svg class="icon field-errors__icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                                        <path d="M12 3.25 2.7 20.1h18.6L12 3.25Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                                        <path d="M12 8.4v5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                        <circle cx="12" cy="17.2" r="1" fill="currentColor"/>
-                                    </svg>
-                                    {{ error }}
-                                </li>
-                            {% endfor %}
+                        <ul class="field-errors" id="{{ form.first_name.id_for_label }}-errors" aria-label="خطاهای نام">
+                            {% for error in form.first_name.errors %}<li>{{ error }}</li>{% endfor %}
                         </ul>
                     {% endif %}
                 </div>
 
-                <div class="form-field reveal reveal--delay-6" data-progress-field="last_name">
+                <div
+                    class="form-field{% if form.last_name.errors %} has-error{% endif %}"
+                    data-progress-field="last_name"
+                >
                     <label for="{{ form.last_name.id_for_label }}">
-                        <svg class="icon form-field__icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                            <path d="M12 12.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M4.8 20.1a7.2 7.2 0 0 1 14.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                            <path d="M12 12.2a4.1 4.1 0 1 0 0-8.2 4.1 4.1 0 0 0 0 8.2ZM4.8 20.1a7.2 7.2 0 0 1 14.4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                         </svg>
                         نام خانوادگی
                     </label>
-
                     {{ form.last_name }}
-
                     {% if form.last_name.errors %}
-                        <ul class="field-errors" aria-label="خطاهای نام خانوادگی">
-                            {% for error in form.last_name.errors %}
-                                <li>
-                                    <svg class="icon field-errors__icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                                        <path d="M12 3.25 2.7 20.1h18.6L12 3.25Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                                        <path d="M12 8.4v5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                        <circle cx="12" cy="17.2" r="1" fill="currentColor"/>
-                                    </svg>
-                                    {{ error }}
-                                </li>
-                            {% endfor %}
+                        <ul class="field-errors" id="{{ form.last_name.id_for_label }}-errors" aria-label="خطاهای نام خانوادگی">
+                            {% for error in form.last_name.errors %}<li>{{ error }}</li>{% endfor %}
                         </ul>
                     {% endif %}
                 </div>
 
-                <div class="form-field reveal reveal--delay-7" data-progress-field="national_code">
+                <div
+                    class="form-field{% if form.national_code.errors %} has-error{% endif %}"
+                    data-progress-field="national_code"
+                >
                     <label for="{{ form.national_code.id_for_label }}">
-                        <svg class="icon form-field__icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                            <rect x="4" y="4.5" width="16" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-                            <path d="M8 9.5h8M8 14h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                            <rect x="3.5" y="5" width="17" height="14" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M7.2 9h4.3M7.2 12.5h9.6M7.2 15.8h6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                         </svg>
                         کد ملی
                     </label>
-
                     {{ form.national_code }}
-
-                    <p class="form-hint" id="national-code-help">۱۰ رقم، بدون خط تیره.</p>
-
+                    <p class="form-hint" id="national-code-help">۱۰ رقم؛ ارقام فارسی و انگلیسی پذیرفته می‌شود.</p>
                     {% if form.national_code.errors %}
-                        <ul class="field-errors" aria-label="خطاهای کد ملی">
-                            {% for error in form.national_code.errors %}
-                                <li>
-                                    <svg class="icon field-errors__icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                                        <path d="M12 3.25 2.7 20.1h18.6L12 3.25Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                                        <path d="M12 8.4v5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                        <circle cx="12" cy="17.2" r="1" fill="currentColor"/>
-                                    </svg>
-                                    {{ error }}
-                                </li>
-                            {% endfor %}
+                        <ul class="field-errors" id="{{ form.national_code.id_for_label }}-errors" aria-label="خطاهای کد ملی">
+                            {% for error in form.national_code.errors %}<li>{{ error }}</li>{% endfor %}
                         </ul>
                     {% endif %}
                 </div>
 
-                <div class="form-field reveal reveal--delay-8" data-progress-field="mobile">
+                <div
+                    class="form-field{% if form.mobile.errors %} has-error{% endif %}"
+                    data-progress-field="mobile"
+                >
                     <label for="{{ form.mobile.id_for_label }}">
-                        <svg class="icon form-field__icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
                             <rect x="7" y="2.8" width="10" height="18.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
                             <path d="M10.4 5.7h3.2M11.2 17.9h1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
                         </svg>
                         شماره موبایل
                     </label>
-
                     {{ form.mobile }}
-
                     <p class="form-hint" id="mobile-help">۱۱ رقم و شروع با 09.</p>
-
                     {% if form.mobile.errors %}
-                        <ul class="field-errors" aria-label="خطاهای شماره موبایل">
-                            {% for error in form.mobile.errors %}
-                                <li>
-                                    <svg class="icon field-errors__icon" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                                        <path d="M12 3.25 2.7 20.1h18.6L12 3.25Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                                        <path d="M12 8.4v5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                        <circle cx="12" cy="17.2" r="1" fill="currentColor"/>
-                                    </svg>
-                                    {{ error }}
-                                </li>
-                            {% endfor %}
+                        <ul class="field-errors" id="{{ form.mobile.id_for_label }}-errors" aria-label="خطاهای شماره موبایل">
+                            {% for error in form.mobile.errors %}<li>{{ error }}</li>{% endfor %}
                         </ul>
                     {% endif %}
                 </div>
 
-                <button type="submit" data-submit-button data-submitting-text="در حال ثبت...">ثبت اطلاعات و دریافت پیگیری درمانگاه</button>
+                <div class="form-submit">
+                    <button type="submit" data-submit-button data-submitting-text="در حال ثبت اطلاعات...">
+                        ثبت اطلاعات و دریافت پیگیری درمانگاه
+                    </button>
+                    <p>
+                        با ثبت فرم، با تماس درمانگاه برای تکمیل فرآیند موافقت می‌کنید.
+                        اطلاعات شما در فراداده بازدید ذخیره نمی‌شود.
+                    </p>
+                </div>
             </form>
         </section>
 
-        <section
-            class="app-download-card reveal reveal--delay-8"
-            aria-label="دانلود اپلیکیشن هلسا"
-            data-track-section="apk-download"
-        >
-            <div class="app-download-card__copy">
-                <p class="eyebrow">اپلیکیشن هلسا</p>
-                <h2>دانلود مستقیم فایل اندروید</h2>
-                <p>برای نصب اپلیکیشن، لینک دانلود را باز کنید یا QR code را با دوربین گوشی اسکن کنید.</p>
-                <a class="app-download-card__button" href="{{ apk_download.url }}" download>دانلود هلسا</a>
+        <section class="value-section reveal" aria-labelledby="value-title" data-track-section="benefits">
+            <div class="section-heading section-heading--center">
+                <p class="eyebrow">مزیت‌های واقعی پزشک خانواده</p>
+                <h2 id="value-title">خدمات منظم‌تر، هزینه کمتر و پیگیری سلامت خانواده</h2>
+                <p>
+                    با ثبت‌نام در طرح پزشک خانواده دکتر حسین شبانی، دسترسی به خدمات درمانگاه
+                    ولیعصر صغاد ساده‌تر و قابل پیگیری‌تر می‌شود.
+                </p>
             </div>
-            <a class="app-download-card__qr" href="{{ apk_download.url }}" aria-label="اسکن QR code دانلود اپلیکیشن">
-                <img
-                    src="{{ apk_download.qr_url }}"
-                    alt="QR code دانلود اپلیکیشن هلسا"
-                    width="152"
-                    height="152"
-                >
-                <span>اسکن برای دانلود</span>
-            </a>
-        </section>
 
-        <section class="faq-panel reveal reveal--delay-9" aria-labelledby="faq-title" data-track-section="faq">
-            <p class="eyebrow">سؤال‌های پرتکرار</p>
-            <h2 id="faq-title">قبل از ثبت‌نام چه چیزهایی را بدانم؟</h2>
-            <details>
-                <summary>بعد از ثبت‌نام چه اتفاقی می‌افتد؟</summary>
-                <p>پس از تکمیل و تأیید ثبت‌نام، می‌توانید برای دریافت خدمات پزشک خانواده به درمانگاه ولیعصر صغاد مراجعه کنید.</p>
-            </details>
-            <details>
-                <summary>تکلیف پزشک خانواده قبلی من چه می‌شود؟</summary>
-                <p>انتقال پزشک خانواده به‌صورت الکترونیکی انجام می‌شود و نیازی نیست برای لغو یا انتقال پرونده به پزشک یا مرکز قبلی مراجعه کنید.</p>
-            </details>
-            <details>
-                <summary>اطلاعات را اشتباه وارد کنم چه کنم؟</summary>
-                <p>اگر فرم خطا بدهد، همان بخش را اصلاح کنید. اگر ثبت موفق شد، در تماس درمانگاه امکان پیگیری وجود دارد.</p>
-            </details>
-        </section>
+            <div class="benefit-grid" aria-label="مزایای طرح">
+                <article class="benefit-card">
+                    <span class="benefit-card__icon benefit-card__icon--amber" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M4 7.2h16v10.6H4zM7.2 4.5h9.6M8.5 12.5h7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <h3>تعرفه دولتی</h3>
+                    <p>دریافت خدمات درمانی با هزینه کمتر و قابل پیش‌بینی‌تر.</p>
+                </article>
 
-        <footer class="site-footer reveal reveal--delay-5">
-            <section class="bottom-social-cta" aria-labelledby="footer-contact-title">
-                <div class="bottom-social-cta__copy">
-                    <h2 id="footer-contact-title" class="bottom-social-cta__title">تماس با ما</h2>
-                    <span class="bottom-social-cta__text">سوالی داری؟</span>
+                <article class="benefit-card">
+                    <span class="benefit-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="M12 7.4v5.1l3.3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <h3>خدمت‌رسانی ۱۶ ساعته</h3>
+                    <p>دسترسی منظم‌تر به خدمات پزشکی در بازه زمانی گسترده‌تر.</p>
+                </article>
+
+                <article class="benefit-card">
+                    <span class="benefit-card__icon benefit-card__icon--blue" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M5 5.2h14v10.2H9.2L5 19v-3.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M8.5 9.2h7M8.5 12.2h4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <h3>پاسخگویی آنلاین شبانه‌روزی</h3>
+                    <p>پاسخگویی آنلاین ویژه افراد ثبت‌نام‌شده در طرح.</p>
+                </article>
+
+                <article class="benefit-card">
+                    <span class="benefit-card__icon benefit-card__icon--coral" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M12 20s-7.5-4.4-7.5-10a4.3 4.3 0 0 1 7.5-2.9A4.3 4.3 0 0 1 19.5 10C19.5 15.6 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M8 12h2.3l1-2.2 1.8 4.3 1.1-2.1H16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <h3>پیگیری سلامت</h3>
+                    <p>پیگیری مستمر وضعیت سلامت فرد و خانواده پس از ثبت‌نام.</p>
+                </article>
+            </div>
+
+            <div class="trust-note">
+                <div>
+                    <span>اعتماد و پیگیری درمانگاه</span>
+                    <strong>ثبت اولیه است؛ تکمیل اطلاعات با تماس درمانگاه انجام می‌شود.</strong>
                 </div>
-                <div class="bottom-social-cta__contact-actions" aria-label="راه‌های ارتباط تلفنی با درمانگاه">
+                <ul>
+                    <li>نمایش نتیجه ثبت در همان لحظه</li>
+                    <li>استفاده از اطلاعات فقط برای پیگیری</li>
+                    <li>ثبت موفق حتی در صورت خطای سرویس پیامک</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="flow-section reveal" aria-labelledby="flow-title" data-track-section="flow">
+            <div class="section-heading section-heading--center">
+                <p class="eyebrow">مسیر روشن ثبت‌نام</p>
+                <h2 id="flow-title">سه قدم تا شروع پیگیری درمانگاه</h2>
+                <p>ثبت‌نام کوتاه و مشخص است و نتیجه همان لحظه نمایش داده می‌شود.</p>
+            </div>
+
+            <div class="flow-track" aria-label="مراحل ثبت‌نام">
+                <article class="flow-step">
+                    <span>۱</span>
+                    <div>
+                        <h3>ورود مشخصات</h3>
+                        <p>نام، کد ملی و شماره موبایل را وارد می‌کنید.</p>
+                    </div>
+                </article>
+                <article class="flow-step">
+                    <span>۲</span>
+                    <div>
+                        <h3>ثبت و بررسی</h3>
+                        <p>اطلاعات تکراری بررسی و نتیجه ثبت نمایش داده می‌شود.</p>
+                    </div>
+                </article>
+                <article class="flow-step">
+                    <span>۳</span>
+                    <div>
+                        <h3>تماس درمانگاه</h3>
+                        <p>برای تکمیل فرآیند با شماره ثبت‌شده تماس می‌گیریم.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="secondary-services reveal" aria-labelledby="services-title" data-track-section="online-visit">
+            <div class="section-heading">
+                <p class="eyebrow">خدمات تکمیلی هلسا</p>
+                <h2 id="services-title">ویزیت آنلاین و دسترسی به اپلیکیشن</h2>
+                <p>پس از ثبت اولیه، خدمات دیجیتال هلسا نیز در دسترس شماست.</p>
+            </div>
+
+            <div class="service-grid">
+                <article class="service-card service-card--visit">
+                    <span class="service-card__icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M5 4.5h14v11H9.4L5 19.4V4.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M12 7.4v5M9.5 9.9h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="eyebrow">ویزیت آنلاین</p>
+                        <h3>پیگیری خدمات درمانی در وب‌اپ هلسا</h3>
+                        <p>برای دریافت ویزیت آنلاین و پیگیری درمان، وارد وب‌اپ شوید.</p>
+                    </div>
                     <a
-                        class="bottom-social-cta__link"
-                        href="sms:{{ contact_telephone }}"
-                        aria-label="ارسال پیامک به درمانگاه"
-                        data-track-click="contact_sms_click"
-                        data-cta-location="footer_contact"
+                        class="button button--primary"
+                        href="{% url 'patients:order_redirect' %}"
+                        data-track-click="online_visit_card_cta_click"
+                        data-cta-location="online_visit_card"
                     >
-                        <span>پیامک</span>
+                        ورود به ویزیت آنلاین
                     </a>
+                </article>
+
+                <article class="service-card service-card--app" data-track-section="apk-download">
+                    <span class="service-card__icon service-card__icon--app" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <rect x="7" y="2.8" width="10" height="18.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <path d="m9.7 11.2 2.3 2.3 2.3-2.3M12 7.4v6M10.6 17.8h2.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <p class="eyebrow">اپلیکیشن هلسا</p>
+                        <h3>دانلود مستقیم فایل اندروید</h3>
+                        <p>لینک دانلود را باز کنید یا QR code را با دوربین گوشی اسکن کنید.</p>
+                    </div>
+                    <a class="button button--secondary" href="{{ apk_download.url }}" download>دانلود هلسا</a>
+                    <a class="service-card__qr" href="{{ apk_download.url }}" aria-label="اسکن QR code دانلود اپلیکیشن">
+                        <img
+                            src="{{ apk_download.qr_url }}"
+                            alt="QR code دانلود اپلیکیشن هلسا"
+                            width="104"
+                            height="104"
+                            loading="lazy"
+                        >
+                    </a>
+                </article>
+            </div>
+        </section>
+
+        <section class="faq-panel reveal" aria-labelledby="faq-title" data-track-section="faq">
+            <div class="section-heading section-heading--center">
+                <p class="eyebrow">سؤال‌های پرتکرار</p>
+                <h2 id="faq-title">قبل از ثبت‌نام چه چیزهایی را بدانم؟</h2>
+            </div>
+
+            <div class="faq-list">
+                <details>
+                    <summary>بعد از ثبت‌نام چه اتفاقی می‌افتد؟</summary>
+                    <p>پس از تکمیل و تأیید ثبت‌نام، می‌توانید برای دریافت خدمات پزشک خانواده به درمانگاه ولیعصر صغاد مراجعه کنید.</p>
+                </details>
+                <details>
+                    <summary>تکلیف پزشک خانواده قبلی من چه می‌شود؟</summary>
+                    <p>انتقال پزشک خانواده به‌صورت الکترونیکی انجام می‌شود و نیازی نیست برای لغو یا انتقال پرونده به مرکز قبلی مراجعه کنید.</p>
+                </details>
+                <details>
+                    <summary>اگر اطلاعات را اشتباه وارد کنم چه کنم؟</summary>
+                    <p>اگر فرم خطا بدهد، همان بخش را اصلاح کنید. اگر ثبت موفق شد، در تماس درمانگاه امکان پیگیری وجود دارد.</p>
+                </details>
+            </div>
+        </section>
+
+        <footer class="site-footer reveal">
+            <div class="footer-callout">
+                <div>
+                    <span>هنوز سؤالی دارید؟</span>
+                    <strong>درمانگاه ولیعصر صغاد پاسخگوی شماست.</strong>
+                </div>
+
+                <div class="footer-actions" aria-label="راه‌های ارتباط با درمانگاه">
                     <a
-                        class="bottom-social-cta__link"
                         href="tel:{{ contact_telephone }}"
                         aria-label="تماس تلفنی با درمانگاه"
                         data-track-click="contact_call_click"
                         data-cta-location="footer_contact"
                     >
-                        <span>تماس</span>
+                        تماس
                     </a>
+                    <a
+                        href="sms:{{ contact_telephone }}"
+                        aria-label="ارسال پیامک به درمانگاه"
+                        data-track-click="contact_sms_click"
+                        data-cta-location="footer_contact"
+                    >
+                        پیامک
+                    </a>
+                    <a
+                        href="https://api.medogram.ir/blog/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="مطالعه مجله سلامت هلسا"
+                        data-track-click="health_magazine_click"
+                        data-cta-location="footer_contact"
+                    >
+                        مجله سلامت
+                    </a>
+                    <a href="https://ble.ir/helssaaa" target="_blank" rel="noopener noreferrer" aria-label="پرسش از هلسا در پیام‌رسان بله">بله</a>
+                    <a href="https://eitaa.ir/helssaaa" target="_blank" rel="noopener noreferrer" aria-label="پرسش از هلسا در پیام‌رسان ایتا">ایتا</a>
                 </div>
-                <a
-                    class="bottom-social-cta__link bottom-social-cta__link--blog"
-                    href="https://api.medogram.ir/blog/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="مطالعه مجله سلامت هلسا"
-                    data-track-click="health_magazine_click"
-                    data-cta-location="footer_contact"
-                >
-                    <svg class="bottom-social-cta__svg" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                        <path d="M5.2 3.5h9.1a3 3 0 0 1 3 3v14H8.2a3 3 0 0 1-3-3v-14Zm3 13.8h9.1M8.6 7.5h5.3M8.6 11h5.3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/>
-                    </svg>
-                    <span>مجله سلامت هلسا</span>
-                </a>
-                <nav class="bottom-social-cta__links" aria-label="لینک‌های پیام‌رسان هلسا">
-                    <a class="bottom-social-cta__link" href="https://ble.ir/helssaaa" target="_blank" rel="noopener noreferrer" aria-label="پرسش از هلسا در پیام‌رسان بله">
-                        <svg class="bottom-social-cta__svg" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                            <path d="M12 3.1c-4.5 0-8.1 3.2-8.1 7.2 0 2.1 1 4 2.6 5.3l-.8 3.7 3.8-2.1c.8.2 1.6.3 2.5.3 4.5 0 8.1-3.2 8.1-7.2S16.5 3.1 12 3.1Z" fill="currentColor"/>
-                            <path d="M8.6 10.5h6.8M8.6 13.2h4.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/>
-                        </svg>
-                        <span>بله</span>
-                    </a>
-                    <a class="bottom-social-cta__link" href="https://eitaa.ir/helssaaa" target="_blank" rel="noopener noreferrer" aria-label="پرسش از هلسا در پیام‌رسان ایتا">
-                        <svg class="bottom-social-cta__svg" width="18" height="18" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                            <path d="M20.7 4.1 3.9 10.6c-1.1.4-1.1 1.9.1 2.3l4.1 1.3 1.6 5c.3 1 1.6 1.3 2.3.5l2.4-2.8 4.2 3.1c.9.7 2.2.2 2.4-1l2.6-15.3c.2-1.1-.8-1.9-1.8-1.5Z" fill="currentColor"/>
-                            <path d="m8.2 14.1 9.6-7.2-7.2 8.8-.3 3.4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.35"/>
-                        </svg>
-                        <span>ایتا</span>
-                    </a>
-                </nav>
-            </section>
-            <p dir="ltr">&copy; 2026 Helssa. All rights reserved.</p>
-        </footer>
+            </div>
 
+            <div class="footer-meta">
+                <span>درمانگاه ولیعصر صغاد | پزشک خانواده دکتر حسین شبانی</span>
+                <p dir="ltr">&copy; 2026 Helssa. All rights reserved.</p>
+            </div>
+        </footer>
     </main>
 
     {% if messages %}
-        <div class="feedback-modal" data-feedback-modal>
-            <div class="feedback-dialog" role="dialog" aria-modal="true" aria-labelledby="feedback-title" tabindex="-1">
-                <h2 id="feedback-title">پیام ثبت‌نام</h2>
-
-                <div class="message-stack" aria-label="پیام ثبت‌نام">
+        <div class="feedback-overlay" data-feedback-modal>
+            <div
+                class="feedback-dialog"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="feedback-title"
+                tabindex="-1"
+            >
+                <div class="feedback-dialog__mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" focusable="false">
+                        <path d="m5 12.7 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </div>
+                <h2 id="feedback-title">نتیجه ثبت‌نام</h2>
+                <div class="feedback-dialog__messages">
                     {% for message in messages %}
-                        <div class="message-card{% if message.tags %} message-card--{{ message.tags }}{% endif %}" role="{% if "error" in message.tags or "warning" in message.tags %}alert{% else %}status{% endif %}">
-                            <span class="message-card__icon" aria-hidden="true">
-                                {% if "error" in message.tags or "warning" in message.tags %}
-                                    <svg class="icon icon--status" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                                        <path d="M12 3.25 2.7 20.1h18.6L12 3.25Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
-                                        <path d="M12 8.4v5.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-                                        <circle cx="12" cy="17.2" r="1" fill="currentColor"/>
-                                    </svg>
-                                {% else %}
-                                    <svg class="icon icon--status" viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                                        <path d="m5 12.7 4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                                    </svg>
-                                {% endif %}
-                            </span>
+                        <div
+                            class="message-card{% if message.tags %} message-card--{{ message.tags }}{% endif %}"
+                            role="{% if "error" in message.tags or "warning" in message.tags %}alert{% else %}status{% endif %}"
+                        >
                             <p>{{ message }}</p>
                         </div>
                     {% endfor %}
                 </div>
-
-                <button class="feedback-dialog__button" type="button" data-dismiss-feedback>باشه</button>
+                <button class="feedback-dialog__button" type="button" data-dismiss-feedback>متوجه شدم</button>
             </div>
         </div>
     {% endif %}
-
-    <script>
-        (function () {
-            var page = document.querySelector('.registration-page');
-            var form = document.querySelector('[data-registration-form]');
-            var feedbackModal = document.querySelector('[data-feedback-modal]');
-            var counters = document.querySelectorAll('[data-counter]');
-            var revealItems = document.querySelectorAll('.reveal');
-            var parallaxItems = document.querySelectorAll('[data-parallax]');
-            var feedbackDismissButtons = document.querySelectorAll('[data-dismiss-feedback]');
-            var stickyCta = document.querySelector('[data-sticky-cta]');
-            var progressFields = document.querySelectorAll('[data-progress-field]');
-            var progressBar = document.querySelector('[data-form-progress-bar]');
-            var progressText = document.querySelector('[data-form-progress-text]');
-            var formatter = new Intl.NumberFormat('fa-IR');
-            var counterStarted = false;
-            var analyticsUrl = page ? page.dataset.analyticsUrl : '';
-            var csrfInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
-            var csrfToken = csrfInput ? csrfInput.value : '';
-            var sentKeys = {};
-            var scrollDepths = [25, 50, 75, 100];
-
-            function sendEngagement(eventType, metadata) {
-                if (!analyticsUrl || !eventType || !window.fetch) {
-                    return;
-                }
-
-                window.fetch(analyticsUrl, {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRFToken': csrfToken
-                    },
-                    body: JSON.stringify({
-                        event_type: eventType,
-                        metadata: metadata || {}
-                    })
-                }).catch(function () {});
-            }
-
-            function sendOnce(key, eventType, metadata) {
-                if (sentKeys[key]) {
-                    return;
-                }
-
-                sentKeys[key] = true;
-                sendEngagement(eventType, metadata);
-            }
-
-            function updateScrollProgress() {
-                var scrollable = document.documentElement.scrollHeight - window.innerHeight;
-                var progress = scrollable > 0 ? window.scrollY / scrollable : 0;
-                document.documentElement.style.setProperty('--scroll-progress', Math.max(0, Math.min(progress, 1)));
-
-                if (stickyCta) {
-                    stickyCta.classList.toggle('is-visible', window.scrollY > 280);
-                }
-
-                scrollDepths.forEach(function (depth) {
-                    if (progress * 100 >= depth) {
-                        sendOnce('scroll-' + depth, 'scroll_depth', { depth: String(depth) });
-                    }
-                });
-
-                parallaxItems.forEach(function (item) {
-                    var depth = Number(item.dataset.parallax || 0);
-                    var rect = item.getBoundingClientRect();
-                    var centerOffset = rect.top + rect.height / 2 - window.innerHeight / 2;
-                    item.style.setProperty('--parallax-y', (centerOffset * depth * -0.12).toFixed(2) + 'px');
-                });
-            }
-
-            function animateCounter(counter) {
-                var target = Number(counter.dataset.target || 0);
-                var duration = 1600;
-                var startTime = null;
-
-                function tick(timestamp) {
-                    if (!startTime) {
-                        startTime = timestamp;
-                    }
-
-                    var progress = Math.min((timestamp - startTime) / duration, 1);
-                    var eased = progress < 0.5
-                        ? 2 * progress * progress
-                        : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-                    counter.textContent = formatter.format(Math.round(target * eased));
-
-                    if (progress < 1) {
-                        window.requestAnimationFrame(tick);
-                    }
-                }
-
-                window.requestAnimationFrame(tick);
-            }
-
-            function startCounters() {
-                if (counterStarted) {
-                    return;
-                }
-
-                counterStarted = true;
-                counters.forEach(animateCounter);
-            }
-
-            function isFieldComplete(input) {
-                if (!input) {
-                    return false;
-                }
-
-                var value = input.value.trim();
-                if (input.name === 'national_code') {
-                    return /^\d{10}$/.test(value);
-                }
-                if (input.name === 'mobile') {
-                    return /^09\d{9}$/.test(value);
-                }
-                return value.length > 0;
-            }
-
-            function updateFormProgress() {
-                var completeCount = 0;
-
-                progressFields.forEach(function (field) {
-                    var input = field.querySelector('input');
-                    var complete = isFieldComplete(input);
-                    field.classList.toggle('is-complete', complete);
-
-                    if (complete) {
-                        completeCount += 1;
-                        sendOnce('field-' + input.name, 'field_complete', { field_name: input.name });
-                    }
-                });
-
-                if (progressBar) {
-                    progressBar.style.width = ((completeCount / 4) * 100) + '%';
-                }
-
-                if (progressText) {
-                    progressText.textContent = formatter.format(completeCount) + ' از ۴ بخش تکمیل شده';
-                }
-            }
-
-            document.querySelectorAll('[data-track-click]').forEach(function (element) {
-                element.addEventListener('click', function () {
-                    sendEngagement(element.dataset.trackClick, {
-                        cta_location: element.dataset.ctaLocation || ''
-                    });
-                });
-            });
-
-            if ('IntersectionObserver' in window) {
-                var revealObserver = new IntersectionObserver(function (entries) {
-                    entries.forEach(function (entry) {
-                        if (entry.isIntersecting) {
-                            entry.target.classList.add('is-visible');
-                            revealObserver.unobserve(entry.target);
-                        }
-                    });
-                }, { threshold: 0.08, rootMargin: '0px 0px 14% 0px' });
-
-                revealItems.forEach(function (item) {
-                    revealObserver.observe(item);
-                });
-
-                var counterObserver = new IntersectionObserver(function (entries) {
-                    entries.forEach(function (entry) {
-                        if (entry.isIntersecting) {
-                            startCounters();
-                            counterObserver.disconnect();
-                        }
-                    });
-                }, { threshold: 0.45 });
-
-                counters.forEach(function (counter) {
-                    counterObserver.observe(counter);
-                });
-
-                var sectionObserver = new IntersectionObserver(function (entries) {
-                    entries.forEach(function (entry) {
-                        if (entry.isIntersecting) {
-                            sendOnce(
-                                'section-' + entry.target.dataset.trackSection,
-                                'section_view',
-                                { section: entry.target.dataset.trackSection }
-                            );
-                        }
-                    });
-                }, { threshold: 0.42 });
-
-                document.querySelectorAll('[data-track-section]').forEach(function (section) {
-                    sectionObserver.observe(section);
-                });
-            } else {
-                revealItems.forEach(function (item) {
-                    item.classList.add('is-visible');
-                });
-                startCounters();
-            }
-
-            updateScrollProgress();
-            window.addEventListener('scroll', updateScrollProgress, { passive: true });
-            window.addEventListener('resize', updateScrollProgress);
-
-            if (feedbackModal) {
-                var feedbackDialog = feedbackModal.querySelector('[role="dialog"]');
-
-                if (feedbackDialog) {
-                    feedbackDialog.focus();
-                }
-            }
-
-            feedbackDismissButtons.forEach(function (button) {
-                button.addEventListener('click', function () {
-                    var feedback = button.closest('[data-feedback-modal]');
-
-                    if (feedback) {
-                        feedback.hidden = true;
-                        feedback.style.display = 'none';
-                    }
-                });
-            });
-
-            if (!form) {
-                return;
-            }
-
-            form.querySelectorAll('input').forEach(function (input) {
-                input.addEventListener('focus', function () {
-                    sendOnce('form-start', 'form_start', { section: 'form' });
-                });
-                input.addEventListener('input', updateFormProgress);
-                input.addEventListener('blur', updateFormProgress);
-            });
-
-            updateFormProgress();
-
-            form.addEventListener('submit', function (event) {
-                if (form.dataset.submitted === 'true') {
-                    event.preventDefault();
-                    return;
-                }
-
-                var submitButton = form.querySelector('[data-submit-button]');
-
-                form.dataset.submitted = 'true';
-
-                if (submitButton) {
-                    submitButton.textContent = submitButton.dataset.submittingText || 'در حال ثبت...';
-                    submitButton.disabled = true;
-                }
-            });
-        })();
-    </script>
 </body>
 </html>

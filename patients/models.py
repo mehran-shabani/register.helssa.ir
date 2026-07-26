@@ -141,6 +141,9 @@ class VisitEvent(models.Model):
     EVENT_APK_DOWNLOAD = "apk_download"
     EVENT_ONLINE_VISIT_CTA_CLICK = "online_visit_cta_click"
     EVENT_ONLINE_VISIT_CARD_CTA_CLICK = "online_visit_card_cta_click"
+    EVENT_CONTACT_CALL_CLICK = "contact_call_click"
+    EVENT_CONTACT_SMS_CLICK = "contact_sms_click"
+    EVENT_HEALTH_MAGAZINE_CLICK = "health_magazine_click"
 
     EVENT_TYPE_CHOICES = (
         (EVENT_PAGE_VIEW, "بازدید صفحه"),
@@ -158,6 +161,9 @@ class VisitEvent(models.Model):
         (EVENT_APK_DOWNLOAD, "دانلود اپلیکیشن"),
         (EVENT_ONLINE_VISIT_CTA_CLICK, "کلیک ویزیت آنلاین هیرو"),
         (EVENT_ONLINE_VISIT_CARD_CTA_CLICK, "کلیک کارت ویزیت آنلاین"),
+        (EVENT_CONTACT_CALL_CLICK, "کلیک تماس با درمانگاه"),
+        (EVENT_CONTACT_SMS_CLICK, "کلیک پیامک به درمانگاه"),
+        (EVENT_HEALTH_MAGAZINE_CLICK, "کلیک مجله سلامت"),
     )
 
     visitor_id = models.UUIDField(db_index=True, verbose_name="شناسه بازدیدکننده")

@@ -318,6 +318,21 @@ class PatientRegistrationFormTests(TestCase):
         self.assertEqual(form.errors["national_code"], ["کد ملی را وارد کنید."])
         self.assertEqual(form.errors["mobile"], ["شماره موبایل را وارد کنید."])
 
+    def test_numeric_identifiers_normalize_persian_arabic_digits_and_separators(self):
+        form = PatientRegistrationForm(
+            data={
+                "first_name": "علی",
+                "last_name": "احمدی",
+                "national_code": "۱۲۳/۴۵۶-۷۸۹۰",
+                "mobile": "٠٩١٢ (٣٤٥) ٦٧٨٩",
+            }
+        )
+
+        self.assertTrue(form.is_valid(), form.errors)
+        patient = form.save()
+        self.assertEqual(patient.national_code, "1234567890")
+        self.assertEqual(patient.mobile, "09123456789")
+
 
 class KavenegarRegisterSMSTests(TestCase):
     def test_patient_name_token_replaces_spaces_inside_first_and_last_name(self):
@@ -938,8 +953,8 @@ class RegisterPatientViewTests(TestCase):
         self.assertContains(response, 'data-target="2"')
         self.assertNotContains(response, "ثبت‌نام‌شده در سایت")
         self.assertNotContains(response, "جامعه همراه طرح")
-        self.assertContains(response, "چرا الان؟")
-        self.assertContains(response, "مزیت‌های واقعی")
+        self.assertContains(response, "خدمات منظم‌تر، هزینه کمتر و پیگیری سلامت خانواده")
+        self.assertContains(response, "مزیت‌های واقعی پزشک خانواده")
         self.assertContains(response, "تعرفه دولتی")
 
     def test_registration_stats_use_admin_configured_community_base_count(self):
@@ -992,12 +1007,32 @@ class RegisterPatientViewTests(TestCase):
     def test_register_template_includes_online_visit_card(self):
         response = self.client.get(reverse("patients:register"))
 
-        self.assertContains(response, 'class="online-visit-card reveal reveal--delay-7"')
-        self.assertContains(response, "ویزیت آنلاین درمانگاه ولیعصر صغاد")
-        self.assertContains(response, "برای دریافت ویزیت آنلاین و پیگیری خدمات درمانی")
+        self.assertContains(response, 'class="service-card service-card--visit"')
+        self.assertContains(response, "پیگیری خدمات درمانی در وب‌اپ هلسا")
+        self.assertContains(response, "برای دریافت ویزیت آنلاین و پیگیری درمان")
         self.assertContains(response, reverse("patients:order_redirect"))
         self.assertContains(response, "ورود به ویزیت آنلاین")
         self.assertContains(response, 'data-track-click="online_visit_card_cta_click"')
+
+    def test_register_template_uses_responsive_ai_family_image(self):
+        response = self.client.get(reverse("patients:register"))
+
+        self.assertContains(response, "<picture>")
+        self.assertContains(response, "patients/images/family-hero-720.webp")
+        self.assertContains(response, "patients/images/family-hero-1280.webp")
+        self.assertContains(response, 'width="1280"')
+        self.assertContains(response, 'height="960"')
+        self.assertContains(response, 'fetchpriority="high"')
+        self.assertTrue(
+            Path(
+                "patients/static/patients/images/family-hero-720.webp"
+            ).is_file()
+        )
+        self.assertTrue(
+            Path(
+                "patients/static/patients/images/family-hero-1280.webp"
+            ).is_file()
+        )
 
     def test_register_template_includes_standard_copyright_footer(self):
         response = self.client.get(reverse("patients:register"))
@@ -1013,16 +1048,16 @@ class RegisterPatientViewTests(TestCase):
         footer_end = content.index("</footer>", footer_start)
         footer = content[footer_start:footer_end]
 
-        self.assertIn("تماس با ما", footer)
-        self.assertIn("سوالی داری؟", footer)
+        self.assertIn("هنوز سؤالی دارید؟", footer)
+        self.assertIn("راه‌های ارتباط با درمانگاه", footer)
         self.assertIn('href="https://ble.ir/helssaaa"', footer)
         self.assertIn('href="https://eitaa.ir/helssaaa"', footer)
         self.assertIn('href="https://api.medogram.ir/blog/"', footer)
         self.assertIn(f'href="tel:{CONTACT_TELEPHONE}"', footer)
         self.assertIn(f'href="sms:{CONTACT_TELEPHONE}"', footer)
         self.assertNotIn("+۹۸۹۹۶۱۷۳۳۶۶۸", footer)
-        self.assertIn("<span>پیامک</span>", footer)
-        self.assertIn("<span>تماس</span>", footer)
+        self.assertIn("پیامک", footer)
+        self.assertIn("تماس", footer)
         self.assertIn('aria-label="ارسال پیامک به درمانگاه"', footer)
         self.assertIn('aria-label="تماس تلفنی با درمانگاه"', footer)
         self.assertIn("مجله سلامت هلسا", footer)
@@ -1060,6 +1095,12 @@ class RegisterPatientViewTests(TestCase):
             response, '<meta property="og:image:type" content="image/png">'
         )
         self.assertContains(
+            response, '<meta property="og:image:width" content="1200">'
+        )
+        self.assertContains(
+            response, '<meta property="og:image:height" content="630">'
+        )
+        self.assertContains(
             response, '<meta name="twitter:card" content="summary_large_image">'
         )
         self.assertContains(
@@ -1077,6 +1118,7 @@ class RegisterPatientViewTests(TestCase):
         self.assertEqual(structured_data["contactPoint"]["contactType"], "customer service")
         self.assertEqual(structured_data["contactPoint"]["availableLanguage"], "fa-IR")
         self.assertEqual(structured_data["sameAs"], SOCIAL_PROFILE_URLS)
+        self.assertEqual(structured_data["image"], share_image_url)
         self.assertEqual(structured_data["potentialAction"]["@type"], "ReserveAction")
         self.assertEqual(structured_data["potentialAction"]["name"], "ویزیت آنلاین")
         self.assertEqual(
@@ -1163,6 +1205,10 @@ class RegisterPatientViewTests(TestCase):
         self.assertContains(response, '<meta name="twitter:card" content="summary">')
         self.assertNotContains(response, '<meta name="twitter:image"')
         self.assertNotContains(response, '<meta property="og:image"')
+        self.assertNotIn(
+            "image",
+            json.loads(response.context["structured_data_json"]),
+        )
 
     def test_missing_site_logo_does_not_render_broken_image(self):
         logo_path = Path("patients/static") / SITE_LOGO_PATH
@@ -1191,7 +1237,7 @@ class RegisterPatientViewTests(TestCase):
                 logo_path.unlink(missing_ok=True)
 
         site_logo_url = f"http://testserver/static/{SITE_LOGO_PATH}"
-        self.assertContains(response, 'class="hero__logo reveal"')
+        self.assertContains(response, 'class="site-brand"')
         self.assertContains(response, f'src="{site_logo_url}"')
         self.assertContains(response, f'href="{site_logo_url}"')
 
@@ -1200,32 +1246,39 @@ class RegisterPatientViewTests(TestCase):
 
         self.assertContains(response, "data-registration-form")
         self.assertContains(response, "data-submit-button")
-        self.assertContains(response, 'data-submitting-text="در حال ثبت..."')
-        self.assertContains(response, "submitButton.disabled = true")
+        self.assertContains(
+            response, 'data-submitting-text="در حال ثبت اطلاعات..."'
+        )
+        self.assertContains(
+            response,
+            '<script defer src="/static/patients/js/register.js"></script>',
+            html=True,
+        )
+        javascript = Path("patients/static/patients/js/register.js").read_text()
+        self.assertIn("submitButton.disabled = true", javascript)
 
     def test_register_button_has_disabled_styles(self):
         css = Path("patients/static/patients/css/style.css").read_text()
 
-        self.assertIn(".form-card button:disabled", css)
-        self.assertIn("cursor: not-allowed", css)
-        self.assertIn("--color-button-disabled", css)
+        self.assertIn(".form-submit button:disabled", css)
+        self.assertIn("cursor: wait", css)
+        self.assertIn("opacity: 0.72", css)
 
     def test_register_template_uses_decorative_inline_svg_icons(self):
         response = self.client.get(reverse("patients:register"))
 
-        self.assertContains(response, 'class="icon form-field__icon"', count=4)
+        self.assertContains(response, 'data-progress-field="', count=4)
         self.assertContains(response, 'focusable="false"')
         self.assertContains(response, 'aria-hidden="true"')
 
     def test_register_styles_use_short_motion_and_reduced_motion_override(self):
         css = Path("patients/static/patients/css/style.css").read_text()
 
-        self.assertIn("@keyframes form-card-enter", css)
-        self.assertIn("animation: form-card-enter 320ms ease-out both", css)
-        self.assertIn("transition: background 0.2s ease", css)
+        self.assertIn(".js .reveal", css)
+        self.assertIn("transition: opacity 280ms ease", css)
         self.assertIn("@media (prefers-reduced-motion: reduce)", css)
         self.assertIn("transition-duration: 1ms !important", css)
-        self.assertIn("animation: none", css)
+        self.assertIn("scroll-behavior: auto !important", css)
 
     def test_register_template_uses_rtl_persian_html_attributes(self):
         response = self.client.get(reverse("patients:register"))
@@ -1241,20 +1294,21 @@ class RegisterPatientViewTests(TestCase):
         self.assertContains(response, 'placeholder="مثلاً رضایی"')
         self.assertContains(response, 'autocomplete="off"')
         self.assertContains(response, 'aria-describedby="national-code-help"')
-        self.assertContains(response, 'maxlength="10"')
+        self.assertContains(response, 'maxlength="16"')
         self.assertContains(response, 'placeholder="1234567890"')
         self.assertContains(response, 'autocomplete="tel"')
         self.assertContains(response, 'aria-describedby="mobile-help"')
         self.assertContains(response, 'dir="ltr"')
         self.assertContains(response, 'inputmode="numeric"')
-        self.assertContains(response, 'maxlength="11"')
+        self.assertContains(response, 'maxlength="17"')
+        self.assertContains(response, 'data-normalize-digits="true"', count=2)
         self.assertContains(response, 'placeholder="09123456789"')
         self.assertContains(response, "۱۱ رقم و شروع با 09.")
 
     def test_register_template_styles_messages_as_alert_cards(self):
         response = self.client.get(reverse("patients:register"))
 
-        self.assertContains(response, 'class="message-stack"', count=0)
+        self.assertContains(response, 'class="feedback-overlay"', count=0)
 
         response = self.client.post(
             reverse("patients:register"),
@@ -1267,17 +1321,15 @@ class RegisterPatientViewTests(TestCase):
             follow=True,
         )
 
-        self.assertContains(response, 'class="message-stack"')
-        self.assertContains(response, 'class="feedback-modal"')
+        self.assertContains(response, 'class="feedback-overlay"')
         self.assertContains(response, 'class="feedback-dialog"')
         self.assertContains(response, 'role="dialog"')
         self.assertContains(response, 'aria-modal="true"')
         self.assertContains(response, "message-card message-card--success")
-        self.assertContains(response, 'class="message-card__icon"')
         self.assertContains(response, "data-dismiss-feedback")
         self.assertContains(response, 'class="feedback-dialog__button"')
-        self.assertContains(response, "باشه")
-        self.assertContains(response, 'class="icon icon--status"')
+        self.assertContains(response, "متوجه شدم")
+        self.assertContains(response, 'class="feedback-dialog__mark"')
         self.assertContains(response, 'aria-hidden="true"')
         self.assertNotContains(response, "✓")
 
@@ -1353,7 +1405,7 @@ class RegisterPatientViewTests(TestCase):
         self.assertFalse(Patient.objects.exists())
         self.assertContains(response, FORM_ERROR_MESSAGE)
         self.assertContains(response, 'class="message-card message-card--error"')
-        self.assertContains(response, "باشه")
+        self.assertContains(response, "متوجه شدم")
         self.assertContains(response, "شماره موبایل با 09 شروع شود.")
         self.assertTrue(response.context["form"].is_bound)
 
@@ -1401,7 +1453,7 @@ class RegisterPatientViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Patient.objects.exists())
-        self.assertContains(response, "باشه")
+        self.assertContains(response, "متوجه شدم")
         self.assertContains(
             response, "در ذخیره‌سازی اطلاعات مشکلی رخ داد. لطفاً دوباره تلاش کنید."
         )
@@ -1782,6 +1834,40 @@ class VisitAnalyticsEnhancedTests(TestCase):
         event = VisitEvent.objects.get(event_type=VisitEvent.EVENT_ONLINE_VISIT_CTA_CLICK)
         self.assertEqual(event.metadata, {"cta_location": "hero_online_visit"})
 
+    def test_client_engagement_endpoint_logs_contact_and_magazine_clicks(self):
+        event_types = (
+            VisitEvent.EVENT_CONTACT_CALL_CLICK,
+            VisitEvent.EVENT_CONTACT_SMS_CLICK,
+            VisitEvent.EVENT_HEALTH_MAGAZINE_CLICK,
+        )
+
+        for event_type in event_types:
+            with self.subTest(event_type=event_type):
+                response = self.client.post(
+                    reverse("patients:analytics_event"),
+                    data=json.dumps(
+                        {
+                            "event_type": event_type,
+                            "metadata": {"cta_location": "footer_contact"},
+                        }
+                    ),
+                    content_type="application/json",
+                )
+                self.assertEqual(response.status_code, 200)
+
+        self.assertCountEqual(
+            VisitEvent.objects.values_list("event_type", flat=True),
+            event_types,
+        )
+        self.assertTrue(
+            all(
+                metadata == {"cta_location": "footer_contact"}
+                for metadata in VisitEvent.objects.values_list(
+                    "metadata", flat=True
+                )
+            )
+        )
+
     def test_client_engagement_endpoint_rejects_unknown_event(self):
         response = self.client.post(
             reverse("patients:analytics_event"),
@@ -1798,8 +1884,12 @@ class VisitAnalyticsEnhancedTests(TestCase):
         self.assertContains(response, reverse("patients:analytics_event"))
         self.assertContains(response, 'data-track-click="hero_cta_click"')
         self.assertContains(response, 'data-track-click="sticky_cta_click"')
+        self.assertContains(response, 'data-track-click="contact_call_click"')
+        self.assertContains(response, 'data-track-click="contact_sms_click"')
+        self.assertContains(response, 'data-track-click="health_magazine_click"')
         self.assertContains(response, 'data-track-section="faq"')
-        self.assertContains(response, "sendEngagement")
+        javascript = Path("patients/static/patients/js/register.js").read_text()
+        self.assertIn("sendEngagement", javascript)
 
     @override_settings(ANALYTICS_STORE_RAW_IP=False)
     def test_raw_ip_is_not_saved_when_disabled(self):
