@@ -1,6 +1,37 @@
 from django.db import models
 
 
+DEFAULT_COMMUNITY_BASE_COUNT = 1333
+
+
+class SiteSettings(models.Model):
+    community_base_count = models.PositiveIntegerField(
+        default=DEFAULT_COMMUNITY_BASE_COUNT,
+        verbose_name="مقدار پایه شمارنده جامعه",
+        help_text="این مقدار به تعداد بیماران ثبت‌شده افزوده و در صفحه ثبت‌نام نمایش داده می‌شود.",
+    )
+
+    class Meta:
+        verbose_name = "تنظیمات سایت"
+        verbose_name_plural = "تنظیمات سایت"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+
+    @classmethod
+    def get_community_base_count(cls):
+        value = (
+            cls.objects.filter(pk=1)
+            .values_list("community_base_count", flat=True)
+            .first()
+        )
+        return value if value is not None else DEFAULT_COMMUNITY_BASE_COUNT
+
+    def __str__(self):
+        return "تنظیمات سایت"
+
+
 class Patient(models.Model):
     first_name = models.CharField(max_length=100)
     last_name = models.CharField(max_length=100)

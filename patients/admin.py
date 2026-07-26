@@ -37,7 +37,7 @@ from .datetime import (
     to_persian_digits,
 )
 from .analytics import get_visit_report_queryset, get_visit_report_summary
-from .models import SMSMessageLog, Patient, VisitEvent, VisitReport
+from .models import SMSMessageLog, Patient, SiteSettings, VisitEvent, VisitReport
 from .sms_tasks import enqueue_done_sms_for_patients
 
 logger = logging.getLogger(__name__)
@@ -74,6 +74,18 @@ def _shorten(value, length=42):
 VISIT_REPORT_PRESETS = {"today", "yesterday", "week", "month", "all"}
 
 VISIT_REPORT_FILTER_FIELDS = ("event_type", "path", "device_type", "utm_source", "utm_campaign", "ip_hash", "is_bot")
+
+
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    fields = ("community_base_count",)
+
+    def has_add_permission(self, request):
+        return super().has_add_permission(request) and not SiteSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
 
 def _report_filters(request):
     return {field: request.GET.get(field, "").strip() for field in VISIT_REPORT_FILTER_FIELDS if request.GET.get(field, "").strip()}

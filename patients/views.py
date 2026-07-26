@@ -30,7 +30,7 @@ from .forms import (
     PatientRegistrationForm,
 )
 from .analytics import log_visit_event
-from .models import APKUploadJob, Patient, VisitEvent
+from .models import APKUploadJob, Patient, SiteSettings, VisitEvent
 
 SUCCESS_MESSAGE = (
     "ثبت‌نام شما با موفقیت انجام شد. درمانگاه برای تکمیل فرآیند با شما تماس می‌گیرد."
@@ -49,7 +49,6 @@ SHARE_DESCRIPTION = (
 )
 SHARE_IMAGE_PATH = "patients/images/share-logo.png"
 SITE_LOGO_PATH = "patients/images/site-logo.png"
-COMMUNITY_BASE_COUNT = 1333
 APK_DOWNLOAD_FILENAME = "helssa.apk"
 APK_DOWNLOAD_DIR = settings.BASE_DIR / "down"
 APK_DOWNLOAD_PATH = APK_DOWNLOAD_DIR / APK_DOWNLOAD_FILENAME
@@ -556,9 +555,10 @@ def register_patient(request):
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
     today_end = today_start + timezone.timedelta(days=1)
     registered_count = Patient.objects.count()
+    community_base_count = SiteSettings.get_community_base_count()
     stats = {
-        "community_count": registered_count + COMMUNITY_BASE_COUNT,
-        "base_count": COMMUNITY_BASE_COUNT,
+        "community_count": registered_count + community_base_count,
+        "base_count": community_base_count,
         "today_count": Patient.objects.filter(
             created_at__gte=today_start,
             created_at__lt=today_end,

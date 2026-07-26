@@ -20,6 +20,7 @@ from reportlab.pdfbase.pdfmetrics import Font
 from .admin import (
     PatientAdmin,
     PatientAdminForm,
+    SiteSettingsAdmin,
     build_patients_excel,
     build_patients_pdf,
     SMSMessageLogAdmin,
@@ -38,7 +39,6 @@ from .forms import (
     PatientRegistrationForm,
 )
 from .views import (
-    COMMUNITY_BASE_COUNT,
     CANONICAL_URL,
     CONTACT_TELEPHONE,
     FORM_ERROR_MESSAGE,
@@ -51,7 +51,14 @@ from .views import (
     SOCIAL_PROFILE_URLS,
     SUCCESS_MESSAGE,
 )
-from .models import APKUploadJob, SMSMessageLog, Patient, VisitEvent
+from .models import (
+    DEFAULT_COMMUNITY_BASE_COUNT,
+    APKUploadJob,
+    SMSMessageLog,
+    Patient,
+    SiteSettings,
+    VisitEvent,
+)
 from .sms import (
     KavenegarSMSDeliveryError,
     KavenegarSMSConfigurationError,
@@ -89,6 +96,57 @@ def register_test_pdf_fonts():
 class PatientModelTests(TestCase):
     def test_mobile_field_is_unique(self):
         self.assertTrue(Patient._meta.get_field("mobile").unique)
+
+
+class SiteSettingsTests(TestCase):
+    def test_default_settings_preserve_current_community_base_count(self):
+        site_settings = SiteSettings.objects.get(pk=1)
+
+        self.assertEqual(
+            site_settings.community_base_count,
+            DEFAULT_COMMUNITY_BASE_COUNT,
+        )
+        self.assertEqual(DEFAULT_COMMUNITY_BASE_COUNT, 1333)
+
+    def test_admin_exposes_one_editable_settings_record_with_persian_text(self):
+        user = get_user_model().objects.create_superuser(
+            username="settings-admin",
+            email="settings-admin@example.com",
+            password="password",
+        )
+        self.client.force_login(user)
+        model_admin = SiteSettingsAdmin(SiteSettings, admin.site)
+        request = Mock(user=user)
+
+        response = self.client.get(
+            reverse("admin:patients_sitesettings_change", args=(1,))
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "تنظیمات سایت")
+        self.assertContains(response, "مقدار پایه شمارنده جامعه")
+        self.assertContains(
+            response,
+            "این مقدار به تعداد بیماران ثبت‌شده افزوده و در صفحه ثبت‌نام نمایش داده می‌شود.",
+        )
+
+        response = self.client.post(
+            reverse("admin:patients_sitesettings_change", args=(1,)),
+            {"community_base_count": "2500"},
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            SiteSettings.objects.get(pk=1).community_base_count,
+            2500,
+        )
+        self.assertFalse(model_admin.has_add_permission(request))
+        self.assertFalse(model_admin.has_delete_permission(request))
+
+        SiteSettings.objects.all().delete()
+
+        self.assertTrue(model_admin.has_add_permission(request))
 
 
 class PersianDateTimeFormatTests(TestCase):
@@ -868,11 +926,13 @@ class RegisterPatientViewTests(TestCase):
         response = self.client.get(reverse("patients:register"))
 
         self.assertEqual(
-            response.context["stats"]["community_count"], COMMUNITY_BASE_COUNT + 2
+            response.context["stats"]["community_count"],
+            DEFAULT_COMMUNITY_BASE_COUNT + 2,
         )
         self.assertEqual(response.context["stats"]["today_count"], 2)
         self.assertContains(
-            response, f'data-counter data-target="{COMMUNITY_BASE_COUNT + 2}"'
+            response,
+            f'data-counter data-target="{DEFAULT_COMMUNITY_BASE_COUNT + 2}"',
         )
         self.assertContains(response, "افراد ثبت‌نام‌شده")
         self.assertContains(response, 'data-target="2"')
@@ -881,6 +941,37 @@ class RegisterPatientViewTests(TestCase):
         self.assertContains(response, "چرا الان؟")
         self.assertContains(response, "مزیت‌های واقعی")
         self.assertContains(response, "تعرفه دولتی")
+
+    def test_registration_stats_use_admin_configured_community_base_count(self):
+        settings, _created = SiteSettings.objects.update_or_create(pk=1)
+        settings.community_base_count = 2500
+        settings.save()
+        Patient.objects.create(
+            first_name="Ali",
+            last_name="Ahmadi",
+            national_code="1234567890",
+            mobile="09123456789",
+        )
+
+        response = self.client.get(reverse("patients:register"))
+
+        self.assertEqual(response.context["stats"]["base_count"], 2500)
+        self.assertEqual(response.context["stats"]["community_count"], 2501)
+        self.assertContains(response, 'data-counter data-target="2501"')
+
+    def test_registration_stats_fall_back_when_site_settings_are_missing(self):
+        SiteSettings.objects.all().delete()
+
+        response = self.client.get(reverse("patients:register"))
+
+        self.assertEqual(
+            response.context["stats"]["base_count"],
+            DEFAULT_COMMUNITY_BASE_COUNT,
+        )
+        self.assertEqual(
+            response.context["stats"]["community_count"],
+            DEFAULT_COMMUNITY_BASE_COUNT,
+        )
 
     def test_register_template_uses_persian_labels_and_submit_text(self):
         response = self.client.get(reverse("patients:register"))
@@ -1907,13 +1998,15 @@ class ApkDownloadTests(TestCase):
             apk_path.write_bytes(b"fake-apk")
             with patch("patients.views.APK_DOWNLOAD_PATH", apk_path):
                 response = self.client.get("/down/helssa.apk")
+                response_content = b"".join(response.streaming_content)
+                response.close()
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Type"], "application/vnd.android.package-archive"
         )
         self.assertIn("helssa.apk", response["Content-Disposition"])
-        self.assertEqual(b"".join(response.streaming_content), b"fake-apk")
+        self.assertEqual(response_content, b"fake-apk")
         event = VisitEvent.objects.get(event_type=VisitEvent.EVENT_APK_DOWNLOAD)
         self.assertEqual(event.path, "/down/helssa.apk")
         self.assertEqual(event.status_code, 200)
@@ -1948,10 +2041,12 @@ class ApkDownloadTests(TestCase):
                 APK_DOWNLOAD_DIR=download_dir,
             ):
                 response = self.client.get("/down/helssa.apk")
+                response_content = b"".join(response.streaming_content)
+                response.close()
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("helssa-release-v2.apk", response["Content-Disposition"])
-        self.assertEqual(b"".join(response.streaming_content), b"versioned-apk")
+        self.assertEqual(response_content, b"versioned-apk")
 
     def test_admin_index_exposes_authenticated_apk_download_link(self):
         user = get_user_model().objects.create_superuser(
@@ -2047,12 +2142,12 @@ class ApkDownloadTests(TestCase):
                 download_response = self.client.get(
                     reverse("admin_download_helssa_apk")
                 )
+                download_content = b"".join(download_response.streaming_content)
+                download_response.close()
 
         self.assertEqual(download_response.status_code, 200)
         self.assertIn("helssa.apk", download_response["Content-Disposition"])
-        self.assertIn(
-            b"AndroidManifest.xml", b"".join(download_response.streaming_content)
-        )
+        self.assertIn(b"AndroidManifest.xml", download_content)
 
     def test_admin_upload_endpoint_rejects_non_apk_file(self):
         from tempfile import TemporaryDirectory
@@ -2376,13 +2471,15 @@ class ApkDownloadTests(TestCase):
                 APK_DOWNLOAD_DIR=download_dir,
             ):
                 response = self.client.get(reverse("admin_download_helssa_apk"))
+                response_content = b"".join(response.streaming_content)
+                response.close()
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             response["Content-Type"], "application/vnd.android.package-archive"
         )
         self.assertIn("helssa-admin-release.apk", response["Content-Disposition"])
-        self.assertEqual(b"".join(response.streaming_content), b"admin-apk")
+        self.assertEqual(response_content, b"admin-apk")
         self.assertFalse(
             VisitEvent.objects.filter(event_type=VisitEvent.EVENT_APK_DOWNLOAD).exists()
         )
