@@ -1130,7 +1130,7 @@ class RegisterPatientViewTests(TestCase):
         response = self.client.get("/order/")
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response["Location"], "https://order.helssa.ir")
+        self.assertEqual(response["Location"], "https://medogram.ir")
 
     def test_order_without_trailing_slash_uses_append_slash_redirect(self):
         response = self.client.get("/order")
