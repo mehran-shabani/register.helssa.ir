@@ -1417,7 +1417,12 @@ summary:focus-visible {
     }
 
     .service-card__qr {
-        display: none;
+        display: grid;
+        grid-column: 1 / -1;
+        grid-row: auto;
+        place-items: center;
+        justify-self: center;
+        margin-top: 0.15rem;
     }
 
     .service-card .button {

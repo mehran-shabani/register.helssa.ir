@@ -1280,6 +1280,20 @@ class RegisterPatientViewTests(TestCase):
         self.assertIn("transition-duration: 1ms !important", css)
         self.assertIn("scroll-behavior: auto !important", css)
 
+    def test_apk_qr_code_remains_visible_on_mobile(self):
+        css = Path("patients/static/patients/css/style.css").read_text()
+        mobile_styles = css.split("@media (max-width: 720px)", 1)[1].split(
+            "@media (max-width: 420px)", 1
+        )[0]
+
+        self.assertIn(".service-card__qr", mobile_styles)
+        self.assertIn("display: grid", mobile_styles)
+        self.assertIn("grid-column: 1 / -1", mobile_styles)
+        qr_mobile_styles = mobile_styles.split(".service-card__qr", 1)[1].split(
+            "}", 1
+        )[0]
+        self.assertNotIn("display: none", qr_mobile_styles)
+
     def test_register_template_uses_rtl_persian_html_attributes(self):
         response = self.client.get(reverse("patients:register"))
 
