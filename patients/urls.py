@@ -14,8 +14,21 @@ urlpatterns = [
     ),
     path(
         "blog/",
-        RedirectView.as_view(url="https://api.medogram.ir/blog/", permanent=True),
+        RedirectView.as_view(
+            url="https://api.medogram.ir/blog/",
+            permanent=True,
+            query_string=True,
+        ),
         name="blog_redirect",
+    ),
+    path(
+        "blog/<path:subpath>",
+        RedirectView.as_view(
+            url="https://api.medogram.ir/blog/%(subpath)s",
+            permanent=True,
+            query_string=True,
+        ),
+        name="blog_subpath_redirect",
     ),
     path(
         "register/",

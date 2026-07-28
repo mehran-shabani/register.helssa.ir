@@ -1145,6 +1145,40 @@ class RegisterPatientViewTests(TestCase):
         self.assertEqual(response.status_code, 301)
         self.assertEqual(response["Location"], "https://api.medogram.ir/blog/")
 
+    def test_blog_subpath_redirects_permanently_to_matching_medogram_path(self):
+        response = self.client.get("/blog/x/")
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], "https://api.medogram.ir/blog/x/")
+
+    def test_blog_nested_subpath_is_preserved(self):
+        response = self.client.get("/blog/category/news/")
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(
+            response["Location"],
+            "https://api.medogram.ir/blog/category/news/",
+        )
+
+    def test_blog_subpath_without_trailing_slash_is_preserved(self):
+        response = self.client.get("/blog/x")
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(response["Location"], "https://api.medogram.ir/blog/x")
+
+    def test_blog_subpath_redirect_preserves_query_string(self):
+        response = self.client.get(
+            "/blog/category/news/",
+            {"utm_source": "google", "page": "2"},
+        )
+
+        self.assertEqual(response.status_code, 301)
+        self.assertEqual(
+            response["Location"],
+            "https://api.medogram.ir/blog/category/news/"
+            "?utm_source=google&page=2",
+        )
+
     def test_register_alias_redirects_permanently_to_canonical_home(self):
         response = self.client.get(reverse("patients:register_patient"))
 
