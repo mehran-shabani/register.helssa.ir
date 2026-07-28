@@ -2,7 +2,7 @@
 {% block content %}
 <div dir="rtl" style="text-align:right">
   <style>
-    .visit-report-toolbar,.visit-report-presets{display:flex;gap:.75rem;align-items:end;flex-wrap:wrap;margin:1rem 0}.visit-report-presets .button.active{background:#0c4a6e;color:#fff}.visit-report-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}.visit-report-card{border:1px solid #ddd;border-radius:12px;padding:14px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.06)}.visit-report-card div{font-size:22px;margin-top:.35rem}.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.report-panel{border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:12px;margin:12px 0}.table-wrap{overflow-x:auto}.visit-table{width:100%;border-collapse:collapse;min-width:900px}.visit-table th,.visit-table td{border-bottom:1px solid #e5e7eb;padding:8px;vertical-align:top}.muted{color:#64748b}@media print{#header,#nav-sidebar,.breadcrumbs,.object-tools,.visit-report-no-print{display:none!important}#content{margin:0!important;padding:0!important}.visit-report-card,.report-panel{break-inside:avoid}}
+    .visit-report-toolbar,.visit-report-presets{display:flex;gap:.75rem;align-items:end;flex-wrap:wrap;margin:1rem 0}.visit-report-presets .button.active{background:#0c4a6e;color:#fff}.visit-report-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}.visit-report-card{border:1px solid #ddd;border-radius:12px;padding:14px;background:#fff;box-shadow:0 1px 3px rgba(15,23,42,.06)}.visit-report-card div{font-size:22px;margin-top:.35rem}.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.report-panel{border:1px solid #e5e7eb;border-radius:12px;background:#fff;padding:12px;margin:12px 0}.table-wrap{overflow-x:auto}.visit-table{width:100%;border-collapse:collapse;min-width:900px}.visit-table th,.visit-table td{border-bottom:1px solid #e5e7eb;padding:8px;vertical-align:top}.conversion-funnel{overflow-x:auto}.funnel-table{width:100%;border-collapse:collapse;min-width:680px}.funnel-table th,.funnel-table td{border-bottom:1px solid #e5e7eb;padding:10px;text-align:right;vertical-align:middle}.funnel-stage{min-width:240px}.funnel-track{height:10px;margin-top:7px;border-radius:999px;background:#e2e8f0;overflow:hidden}.funnel-fill{display:block;width:var(--funnel-width);height:100%;border-radius:inherit;background:linear-gradient(90deg,#0c4a6e,#0f766e)}.privacy-note{padding:10px 12px;border-radius:9px;background:#f0fdfa;color:#115e59}.muted{color:#64748b}@media print{#header,#nav-sidebar,.breadcrumbs,.object-tools,.visit-report-no-print{display:none!important}#content{margin:0!important;padding:0!important}.visit-report-card,.report-panel{break-inside:avoid}}
   </style>
   <h1>گزارش بازدید سایت</h1>
   <p><strong>بازه گزارش:</strong> {{ range_label }}</p>
@@ -19,6 +19,28 @@
     <a class="button" href="{{ csv_export_url }}{% if export_query_string %}?{{ export_query_string }}{% else %}?start_date={{ start_value|urlencode }}&end_date={{ end_value|urlencode }}{% endif %}">دانلود CSV</a>
     <button type="button" class="button" onclick="window.print()">پرینت گزارش</button>
   </form>
+  <section class="report-panel" aria-labelledby="registration-funnel-title">
+    <h2 id="registration-funnel-title">قیف تبدیل ثبت‌نام بیماران</h2>
+    <p class="privacy-note">{{ registration_funnel.privacy_note }}</p>
+    <div class="conversion-funnel">
+      <table class="funnel-table">
+        <thead><tr><th>مرحله</th><th>تعداد بازدیدکننده یکتا</th><th>نرخ مرحله</th><th>نرخ از مشاهده فرم</th></tr></thead>
+        <tbody>
+          {% for stage in registration_funnel.stages %}
+          <tr>
+            <td class="funnel-stage">
+              <strong>{{ stage.label }}</strong>
+              <div class="funnel-track" aria-hidden="true"><span class="funnel-fill" style="--funnel-width: {{ stage.bar_width }}%"></span></div>
+            </td>
+            <td>{{ stage.display_count }}</td>
+            <td>{{ stage.display_rate }}٪ <span class="muted">({{ stage.rate_basis }})</span></td>
+            <td>{{ stage.display_overall_rate }}٪</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
   <div class="visit-report-cards">{% for label,value in cards %}<div class="visit-report-card"><strong>{{ label }}</strong><div>{{ value }}</div></div>{% endfor %}</div>
   <div class="report-panel"><h2>آخرین رویدادها</h2><div class="table-wrap"><table class="visit-table"><thead><tr><th>زمان</th><th>نوع رویداد</th><th>مسیر</th><th>IP ماسک‌شده</th>{% if show_raw_ip %}<th>IP کامل</th>{% endif %}<th>هش IP</th><th>دستگاه</th><th>مرورگر</th><th>سیستم‌عامل</th><th>referrer</th><th>utm_source</th><th>utm_campaign</th><th>status_code</th></tr></thead><tbody>{% for event in summary.recent_events %}<tr><td>{{ event.created_at_jalali }}</td><td>{{ event.get_event_type_display }}</td><td dir="ltr">{{ event.path }}</td><td dir="ltr">{{ event.masked_ip|default:"-" }}</td>{% if show_raw_ip %}<td dir="ltr">{{ event.ip_address|default:"-" }}</td>{% endif %}<td dir="ltr">{{ event.ip_hash|slice:":12" }}</td><td>{{ event.device_type }}</td><td>{{ event.browser }}</td><td>{{ event.os }}</td><td dir="ltr">{{ event.referrer|default:"-" }}</td><td>{{ event.utm_source }}</td><td>{{ event.utm_campaign }}</td><td>{{ event.status_code|default:"-" }}</td></tr>{% empty %}<tr><td colspan="13">داده‌ای وجود ندارد.</td></tr>{% endfor %}</tbody></table></div></div>
   <div class="report-grid">

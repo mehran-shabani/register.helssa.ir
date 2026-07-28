@@ -36,7 +36,11 @@ from .datetime import (
     parse_tehran_jalali_datetime,
     to_persian_digits,
 )
-from .analytics import get_visit_report_queryset, get_visit_report_summary
+from .analytics import (
+    get_registration_funnel,
+    get_visit_report_queryset,
+    get_visit_report_summary,
+)
 from .models import SMSMessageLog, Patient, SiteSettings, VisitEvent, VisitReport
 from .sms_tasks import enqueue_done_sms_for_patients
 
@@ -855,6 +859,15 @@ class VisitReportAdmin(admin.ModelAdmin):
         filters = _report_filters(request)
         queryset = get_visit_report_queryset(start_dt, end_dt, filters)
         summary = get_visit_report_summary(queryset)
+        registration_funnel = get_registration_funnel(
+            get_visit_report_queryset(start_dt, end_dt)
+        )
+        for stage in registration_funnel["stages"]:
+            stage["display_count"] = to_persian_digits(stage["count"])
+            stage["display_rate"] = to_persian_digits(stage["rate"])
+            stage["display_overall_rate"] = to_persian_digits(
+                stage["overall_rate"]
+            )
         cards = [
             ("تعداد کل رویدادها", to_persian_digits(summary["total_events"])),
             ("بازدیدها", to_persian_digits(summary["page_views"])),
@@ -879,6 +892,7 @@ class VisitReportAdmin(admin.ModelAdmin):
             **(extra_context or {}),
             "title": "گزارش بازدید سایت",
             "summary": summary,
+            "registration_funnel": registration_funnel,
             "cards": cards,
             "start_value": start_value,
             "end_value": end_value,

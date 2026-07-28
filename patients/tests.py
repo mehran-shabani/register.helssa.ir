@@ -12,6 +12,7 @@ from django.db import DatabaseError, IntegrityError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 from openpyxl import load_workbook
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
@@ -1630,6 +1631,69 @@ class VisitAnalyticsTests(TestCase):
         self.assertEqual(summary["top_paths"][0]["path"], "/register/")
         self.assertEqual(summary["top_referrers"][0]["referrer"], "https://example.com")
 
+    def test_registration_funnel_counts_unique_human_visitors_and_rates(self):
+        from .analytics import get_registration_funnel
+
+        visitor_events = {
+            "00000000-0000-0000-0000-000000000001": (
+                VisitEvent.EVENT_FORM_VIEW,
+                VisitEvent.EVENT_FORM_VIEW,
+                VisitEvent.EVENT_FORM_START,
+                VisitEvent.EVENT_FORM_SUBMIT_ATTEMPT,
+                VisitEvent.EVENT_FORM_SUBMIT_INVALID,
+                VisitEvent.EVENT_FORM_SUBMIT_SUCCESS,
+            ),
+            "00000000-0000-0000-0000-000000000002": (
+                VisitEvent.EVENT_FORM_VIEW,
+                VisitEvent.EVENT_FORM_START,
+                VisitEvent.EVENT_FORM_SUBMIT_ATTEMPT,
+                VisitEvent.EVENT_FORM_SUBMIT_INVALID,
+            ),
+            "00000000-0000-0000-0000-000000000003": (
+                VisitEvent.EVENT_FORM_VIEW,
+            ),
+        }
+        for visitor_id, event_types in visitor_events.items():
+            for event_type in event_types:
+                VisitEvent.objects.create(
+                    visitor_id=visitor_id,
+                    event_type=event_type,
+                    method="POST",
+                    path="/",
+                )
+        for event_type in (
+            VisitEvent.EVENT_FORM_VIEW,
+            VisitEvent.EVENT_FORM_START,
+            VisitEvent.EVENT_FORM_SUBMIT_ATTEMPT,
+            VisitEvent.EVENT_FORM_SUBMIT_SUCCESS,
+        ):
+            VisitEvent.objects.create(
+                visitor_id="00000000-0000-0000-0000-000000000004",
+                event_type=event_type,
+                method="GET",
+                path="/",
+                is_bot=True,
+            )
+
+        funnel = get_registration_funnel(VisitEvent.objects.all())
+        stages = {stage["key"]: stage for stage in funnel["stages"]}
+
+        self.assertEqual(funnel["form_views"], 3)
+        self.assertEqual(funnel["form_starts"], 2)
+        self.assertEqual(funnel["submit_attempts"], 2)
+        self.assertEqual(funnel["validation_errors"], 2)
+        self.assertEqual(funnel["successful_registrations"], 1)
+        self.assertEqual(stages["form_views"]["rate"], 100.0)
+        self.assertEqual(stages["form_starts"]["rate"], 66.7)
+        self.assertEqual(stages["submit_attempts"]["rate"], 100.0)
+        self.assertEqual(stages["validation_errors"]["rate"], 100.0)
+        self.assertEqual(stages["successful_registrations"]["rate"], 50.0)
+        self.assertEqual(
+            stages["successful_registrations"]["overall_rate"], 33.3
+        )
+        self.assertNotIn("visitor_id", str(funnel))
+        self.assertNotIn("patient", str(funnel))
+
     def test_visit_pdf_builder_returns_non_empty_pdf(self):
         from .admin import build_visit_events_pdf
         from .analytics import get_visit_report_summary
@@ -1785,6 +1849,74 @@ class VisitAnalyticsTests(TestCase):
         self.assertContains(response, "فرمت نمونه: ۱۴۰۵/۰۴/۰۵ ۰۹:۰۰")
         self.assertNotContains(response, 'type="datetime-local"')
 
+    def test_visit_report_renders_privacy_safe_registration_funnel(self):
+        user = get_user_model().objects.create_superuser(
+            "funnel-admin", "funnel@example.com", "pass"
+        )
+        self.client.force_login(user)
+        visitor_id = "00000000-0000-0000-0000-000000000001"
+        for event_type in (
+            VisitEvent.EVENT_FORM_VIEW,
+            VisitEvent.EVENT_FORM_START,
+            VisitEvent.EVENT_FORM_SUBMIT_ATTEMPT,
+            VisitEvent.EVENT_FORM_SUBMIT_INVALID,
+        ):
+            VisitEvent.objects.create(
+                visitor_id=visitor_id,
+                event_type=event_type,
+                method="POST",
+                path="/",
+            )
+
+        response = self.client.get(
+            reverse("admin:patients_visitreport_changelist"), {"range": "all"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "قیف تبدیل ثبت‌نام بیماران")
+        self.assertContains(response, "شروع فرم")
+        self.assertContains(response, "خطای اعتبارسنجی")
+        self.assertContains(response, "تعداد بازدیدکننده یکتا")
+        self.assertContains(response, "بدون ربات‌ها")
+        self.assertNotContains(response, visitor_id)
+        funnel = response.context["registration_funnel"]
+        self.assertEqual(funnel["form_views"], 1)
+        self.assertEqual(funnel["form_starts"], 1)
+        self.assertEqual(funnel["submit_attempts"], 1)
+        self.assertEqual(funnel["validation_errors"], 1)
+        self.assertEqual(funnel["successful_registrations"], 0)
+
+    def test_visit_report_funnel_respects_selected_time_range(self):
+        user = get_user_model().objects.create_superuser(
+            "dated-funnel-admin", "dated-funnel@example.com", "pass"
+        )
+        self.client.force_login(user)
+        current_event = VisitEvent.objects.create(
+            visitor_id="00000000-0000-0000-0000-000000000001",
+            event_type=VisitEvent.EVENT_FORM_VIEW,
+            method="GET",
+            path="/",
+        )
+        old_event = VisitEvent.objects.create(
+            visitor_id="00000000-0000-0000-0000-000000000002",
+            event_type=VisitEvent.EVENT_FORM_START,
+            method="POST",
+            path="/",
+        )
+        VisitEvent.objects.filter(pk=old_event.pk).update(
+            created_at=timezone.now() - timezone.timedelta(days=2)
+        )
+
+        response = self.client.get(
+            reverse("admin:patients_visitreport_changelist"), {"range": "today"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        funnel = response.context["registration_funnel"]
+        self.assertEqual(funnel["form_views"], 1)
+        self.assertEqual(funnel["form_starts"], 0)
+        self.assertLessEqual(current_event.created_at, timezone.now())
+
     def test_visit_report_today_shortcut_renders_without_admin_lookup_errors(self):
         user = get_user_model().objects.create_superuser(
             "range-admin", "range@example.com", "pass"
@@ -1831,6 +1963,29 @@ class VisitAnalyticsEnhancedTests(TestCase):
         self.assertEqual(event.metadata, {"section": "form", "field_name": "mobile"})
         self.assertNotIn("09123456789", str(event.metadata))
         self.assertNotIn("1234567890", str(event.metadata))
+
+    def test_form_start_event_keeps_only_allowlisted_metadata(self):
+        response = self.client.post(
+            reverse("patients:analytics_event"),
+            data=json.dumps(
+                {
+                    "event_type": VisitEvent.EVENT_FORM_START,
+                    "metadata": {
+                        "section": "form",
+                        "first_name": "Ali",
+                        "last_name": "Ahmadi",
+                        "mobile": "09123456789",
+                    },
+                }
+            ),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        event = VisitEvent.objects.get(event_type=VisitEvent.EVENT_FORM_START)
+        self.assertEqual(event.metadata, {"section": "form"})
+        self.assertNotIn("Ali", str(event.metadata))
+        self.assertNotIn("09123456789", str(event.metadata))
 
     def test_client_engagement_endpoint_logs_online_visit_click_event(self):
         response = self.client.post(

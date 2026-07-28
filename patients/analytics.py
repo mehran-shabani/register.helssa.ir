@@ -189,6 +189,106 @@ def _percent(part, whole):
     return round((part / whole) * 100, 1) if whole else 0
 
 
+def get_registration_funnel(queryset):
+    """Return privacy-safe, aggregate conversion metrics for human visitors."""
+
+    metrics = queryset.filter(is_bot=False).aggregate(
+        form_views=Count(
+            "visitor_id",
+            filter=Q(event_type=VisitEvent.EVENT_FORM_VIEW),
+            distinct=True,
+        ),
+        form_starts=Count(
+            "visitor_id",
+            filter=Q(event_type=VisitEvent.EVENT_FORM_START),
+            distinct=True,
+        ),
+        submit_attempts=Count(
+            "visitor_id",
+            filter=Q(event_type=VisitEvent.EVENT_FORM_SUBMIT_ATTEMPT),
+            distinct=True,
+        ),
+        validation_errors=Count(
+            "visitor_id",
+            filter=Q(event_type=VisitEvent.EVENT_FORM_SUBMIT_INVALID),
+            distinct=True,
+        ),
+        successful_registrations=Count(
+            "visitor_id",
+            filter=Q(event_type=VisitEvent.EVENT_FORM_SUBMIT_SUCCESS),
+            distinct=True,
+        ),
+    )
+    form_views = metrics["form_views"]
+    form_starts = metrics["form_starts"]
+    submit_attempts = metrics["submit_attempts"]
+    stage_definitions = (
+        (
+            "form_views",
+            "مشاهده فرم",
+            form_views,
+            form_views,
+            "مبنای قیف",
+        ),
+        (
+            "form_starts",
+            "شروع فرم",
+            form_starts,
+            form_views,
+            "از مشاهده فرم",
+        ),
+        (
+            "submit_attempts",
+            "تلاش ثبت‌نام",
+            submit_attempts,
+            form_starts,
+            "از شروع فرم",
+        ),
+        (
+            "validation_errors",
+            "خطای اعتبارسنجی",
+            metrics["validation_errors"],
+            submit_attempts,
+            "از تلاش ثبت‌نام",
+        ),
+        (
+            "successful_registrations",
+            "ثبت‌نام موفق",
+            metrics["successful_registrations"],
+            submit_attempts,
+            "از تلاش ثبت‌نام",
+        ),
+    )
+    stages = []
+    for key, label, count, denominator, rate_basis in stage_definitions:
+        rate = 100.0 if key == "form_views" and form_views else _percent(
+            count, denominator
+        )
+        overall_rate = 100.0 if key == "form_views" and form_views else _percent(
+            count, form_views
+        )
+        stages.append(
+            {
+                "key": key,
+                "label": label,
+                "count": count,
+                "rate": rate,
+                "rate_basis": rate_basis,
+                "overall_rate": overall_rate,
+                "bar_width": min(overall_rate, 100),
+            }
+        )
+
+    return {
+        **metrics,
+        "stages": stages,
+        "privacy_note": (
+            "تعدادها بر اساس شناسه ناشناس بازدیدکننده، به‌صورت یکتا و بدون ربات‌ها "
+            "محاسبه شده‌اند؛ هیچ مقدار واردشده در فرم نمایش داده نمی‌شود."
+        ),
+    }
+
+
 def _top(queryset, field):
     return list(queryset.exclude(**{field: ""}).values(field).annotate(count=Count("id")).order_by("-count", field)[:10])
 
