@@ -1066,6 +1066,19 @@ class RegisterPatientViewTests(TestCase):
         self.assertIn('data-track-click="health_magazine_click"', footer)
         self.assertIn('aria-label="پرسش از هلسا در پیام‌رسان بله"', footer)
         self.assertIn('aria-label="پرسش از هلسا در پیام‌رسان ایتا"', footer)
+        for icon_name in (
+            "contact-phone.png",
+            "contact-sms.png",
+            "site-logo.png",
+            "contact-bale.png",
+            "contact-eitaa.png",
+        ):
+            self.assertIn(f"patients/images/{icon_name}", footer)
+            self.assertTrue(
+                Path(f"patients/static/patients/images/{icon_name}").is_file()
+            )
+        self.assertEqual(footer.count('class="footer-action__icon"'), 5)
+        self.assertEqual(footer.count('alt=""'), 5)
 
     def test_register_template_includes_share_preview_metadata(self):
         response = self.client.get(reverse("patients:register"))

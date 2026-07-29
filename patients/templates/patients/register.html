@@ -511,22 +511,43 @@
 
                 <div class="footer-actions" aria-label="راه‌های ارتباط با درمانگاه">
                     <a
+                        class="footer-action footer-action--branded"
                         href="tel:{{ contact_telephone }}"
                         aria-label="تماس تلفنی با درمانگاه"
                         data-track-click="contact_call_click"
                         data-cta-location="footer_contact"
                     >
-                        تماس
+                        <img
+                            class="footer-action__icon"
+                            src="{% static 'patients/images/contact-phone.png' %}"
+                            alt=""
+                            width="96"
+                            height="96"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                        <span>تماس</span>
                     </a>
                     <a
+                        class="footer-action footer-action--branded"
                         href="sms:{{ contact_telephone }}"
                         aria-label="ارسال پیامک به درمانگاه"
                         data-track-click="contact_sms_click"
                         data-cta-location="footer_contact"
                     >
-                        پیامک
+                        <img
+                            class="footer-action__icon"
+                            src="{% static 'patients/images/contact-sms.png' %}"
+                            alt=""
+                            width="96"
+                            height="96"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                        <span>پیامک</span>
                     </a>
                     <a
+                        class="footer-action footer-action--branded"
                         href="https://api.medogram.ir/blog/"
                         target="_blank"
                         rel="noopener noreferrer"
@@ -534,10 +555,53 @@
                         data-track-click="health_magazine_click"
                         data-cta-location="footer_contact"
                     >
-                        مجله سلامت
+                        <img
+                            class="footer-action__icon"
+                            src="{% static 'patients/images/site-logo.png' %}"
+                            alt=""
+                            width="512"
+                            height="512"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                        <span>مجله سلامت</span>
                     </a>
-                    <a href="https://ble.ir/helssaaa" target="_blank" rel="noopener noreferrer" aria-label="پرسش از هلسا در پیام‌رسان بله">بله</a>
-                    <a href="https://eitaa.ir/helssaaa" target="_blank" rel="noopener noreferrer" aria-label="پرسش از هلسا در پیام‌رسان ایتا">ایتا</a>
+                    <a
+                        class="footer-action footer-action--branded"
+                        href="https://ble.ir/helssaaa"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="پرسش از هلسا در پیام‌رسان بله"
+                    >
+                        <img
+                            class="footer-action__icon"
+                            src="{% static 'patients/images/contact-bale.png' %}"
+                            alt=""
+                            width="96"
+                            height="96"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                        <span>بله</span>
+                    </a>
+                    <a
+                        class="footer-action footer-action--branded"
+                        href="https://eitaa.ir/helssaaa"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="پرسش از هلسا در پیام‌رسان ایتا"
+                    >
+                        <img
+                            class="footer-action__icon"
+                            src="{% static 'patients/images/contact-eitaa.png' %}"
+                            alt=""
+                            width="96"
+                            height="96"
+                            loading="lazy"
+                            decoding="async"
+                        >
+                        <span>ایتا</span>
+                    </a>
                 </div>
             </div>
 
