@@ -556,6 +556,10 @@ def register_patient(request):
             "share_meta": share_meta,
             "site_logo": site_logo,
             "stats": stats,
+            "apk_download": {
+                "url": get_apk_download_url(request),
+                "filename": APK_DOWNLOAD_FILENAME,
+            },
             "android_app_url": CAFEBAZAAR_APP_URL,
             "structured_data_json": json.dumps(
                 structured_data, ensure_ascii=False

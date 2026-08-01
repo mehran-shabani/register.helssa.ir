@@ -2791,6 +2791,8 @@ class ApkDownloadTests(TestCase):
     def test_register_page_links_cafebazaar_badge_without_qr_code(self):
         response = self.client.get("/")
 
+        self.assertContains(response, 'href="/down/helssa.apk"')
+        self.assertContains(response, ">دانلود مستقیم هلسا</a>")
         self.assertContains(response, f'href="{CAFEBAZAAR_APP_URL}"')
         self.assertContains(
             response,
