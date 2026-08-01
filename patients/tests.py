@@ -40,6 +40,7 @@ from .forms import (
     PatientRegistrationForm,
 )
 from .views import (
+    CAFEBAZAAR_APP_URL,
     CANONICAL_URL,
     CONTACT_TELEPHONE,
     FORM_ERROR_MESSAGE,
@@ -1328,19 +1329,15 @@ class RegisterPatientViewTests(TestCase):
         self.assertIn("transition-duration: 1ms !important", css)
         self.assertIn("scroll-behavior: auto !important", css)
 
-    def test_apk_qr_code_remains_visible_on_mobile(self):
+    def test_cafebazaar_badge_remains_responsive_on_mobile(self):
         css = Path("patients/static/patients/css/style.css").read_text()
         mobile_styles = css.split("@media (max-width: 720px)", 1)[1].split(
             "@media (max-width: 420px)", 1
         )[0]
 
-        self.assertIn(".service-card__qr", mobile_styles)
-        self.assertIn("display: grid", mobile_styles)
+        self.assertIn(".service-card__market-badge", mobile_styles)
         self.assertIn("grid-column: 1 / -1", mobile_styles)
-        qr_mobile_styles = mobile_styles.split(".service-card__qr", 1)[1].split(
-            "}", 1
-        )[0]
-        self.assertNotIn("display: none", qr_mobile_styles)
+        self.assertIn("max-width: 100%", css)
 
     def test_register_template_uses_rtl_persian_html_attributes(self):
         response = self.client.get(reverse("patients:register"))
@@ -2103,6 +2100,7 @@ class VisitAnalyticsEnhancedTests(TestCase):
         self.assertContains(response, 'data-track-click="contact_call_click"')
         self.assertContains(response, 'data-track-click="contact_sms_click"')
         self.assertContains(response, 'data-track-click="health_magazine_click"')
+        self.assertContains(response, 'data-track-click="apk_download"')
         self.assertContains(response, 'data-track-section="faq"')
         javascript = Path("patients/static/patients/js/register.js").read_text()
         self.assertIn("sendEngagement", javascript)
@@ -2790,19 +2788,32 @@ class ApkDownloadTests(TestCase):
             VisitEvent.objects.filter(event_type=VisitEvent.EVENT_APK_DOWNLOAD).exists()
         )
 
-    def test_qr_endpoint_returns_svg_for_download_url(self):
-        response = self.client.get("/down/helssa-qr.svg")
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(response["Content-Type"], "image/svg+xml; charset=utf-8")
-        self.assertIn(b"<svg", response.content)
-
-    def test_register_page_exposes_apk_download_link_and_qr_code(self):
+    def test_register_page_links_cafebazaar_badge_without_qr_code(self):
         response = self.client.get("/")
 
-        self.assertContains(response, 'href="/down/helssa.apk"')
-        self.assertContains(response, ">دانلود هلسا</a>")
-        self.assertContains(response, 'src="http://testserver/down/helssa-qr.svg"')
+        self.assertContains(response, f'href="{CAFEBAZAAR_APP_URL}"')
+        self.assertContains(
+            response,
+            'src="/static/patients/images/cafebazaar-badge.png"',
+        )
+        self.assertNotContains(response, "QR code")
+        self.assertNotContains(response, "/down/helssa-qr.svg")
+
+    def test_client_engagement_endpoint_logs_cafebazaar_click(self):
+        response = self.client.post(
+            reverse("patients:analytics_event"),
+            data=json.dumps(
+                {
+                    "event_type": VisitEvent.EVENT_APK_DOWNLOAD,
+                    "metadata": {"cta_location": "app_card_cafebazaar"},
+                }
+            ),
+            content_type="application/json",
+        )
+
+        self.assertEqual(response.status_code, 200)
+        event = VisitEvent.objects.get(event_type=VisitEvent.EVENT_APK_DOWNLOAD)
+        self.assertEqual(event.metadata, {"cta_location": "app_card_cafebazaar"})
 
     def test_summary_counts_apk_download_events(self):
         from .analytics import get_visit_report_summary

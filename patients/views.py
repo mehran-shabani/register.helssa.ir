@@ -2,11 +2,8 @@ import json
 import tempfile
 import threading
 import zipfile
-from io import BytesIO
 from pathlib import Path
 
-import qrcode
-import qrcode.image.svg
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
@@ -40,6 +37,7 @@ SAVE_ERROR = "در ذخیره‌سازی اطلاعات مشکلی رخ داد. 
 SITE_NAME = "درمانگاه ولیعصر صغاد | پزشک خانواده دکتر حسین شبانی"
 CANONICAL_URL = "https://register.helssa.ir/"
 ONLINE_VISIT_URL = "https://medogram.ir"
+CAFEBAZAAR_APP_URL = "https://cafebazaar.ir/app/ir.medogram.helssa"
 SOCIAL_PROFILE_URLS = ["https://ble.ir/helssaaa", "https://eitaa.ir/helssaaa"]
 CONTACT_TELEPHONE = "+989961733668"
 SHARE_TITLE = "ثبت‌نام پزشک خانواده صغاد | درمانگاه ولیعصر"
@@ -64,6 +62,7 @@ ENGAGEMENT_EVENT_TYPES = {
     VisitEvent.EVENT_CONTACT_CALL_CLICK,
     VisitEvent.EVENT_CONTACT_SMS_CLICK,
     VisitEvent.EVENT_HEALTH_MAGAZINE_CLICK,
+    VisitEvent.EVENT_APK_DOWNLOAD,
 }
 ENGAGEMENT_METADATA_KEYS = {"section", "depth", "field_name", "cta_location"}
 
@@ -99,12 +98,6 @@ def get_apk_download_url(request=None):
     """Return the relative public APK download URL used by page links."""
 
     return reverse("patients:download_helssa_apk")
-
-
-def get_absolute_apk_download_url(request):
-    """Build an absolute APK download URL for QR code payloads."""
-
-    return request.build_absolute_uri(get_apk_download_url())
 
 
 def get_configured_apk_download_path():
@@ -375,21 +368,6 @@ def admin_apk_upload_status(request, job_id):
     return JsonResponse({"ok": True, "job": _apk_upload_status_payload(job)})
 
 
-@require_safe
-def helssa_apk_qr_svg(request):
-    """Return an SVG QR code that points to the APK download URL."""
-
-    image = qrcode.make(
-        get_absolute_apk_download_url(request),
-        image_factory=qrcode.image.svg.SvgPathImage,
-        box_size=12,
-        border=2,
-    )
-    output = BytesIO()
-    image.save(output)
-    return HttpResponse(output.getvalue(), content_type="image/svg+xml; charset=utf-8")
-
-
 def robots_txt(request):
     """Serve crawl instructions for search engines."""
 
@@ -578,13 +556,7 @@ def register_patient(request):
             "share_meta": share_meta,
             "site_logo": site_logo,
             "stats": stats,
-            "apk_download": {
-                "url": get_apk_download_url(request),
-                "filename": APK_DOWNLOAD_FILENAME,
-                "qr_url": request.build_absolute_uri(
-                    reverse("patients:helssa_apk_qr_svg")
-                ),
-            },
+            "android_app_url": CAFEBAZAAR_APP_URL,
             "structured_data_json": json.dumps(
                 structured_data, ensure_ascii=False
             ).replace("</", "<\\/"),

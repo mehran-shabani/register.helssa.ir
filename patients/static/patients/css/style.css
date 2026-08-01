@@ -946,7 +946,6 @@ summary:focus-visible {
 }
 
 .service-card--app {
-    grid-template-columns: auto minmax(0, 1fr) auto;
     background: linear-gradient(145deg, #fffaf5, var(--coral-100));
 }
 
@@ -988,21 +987,30 @@ summary:focus-visible {
     justify-self: start;
 }
 
-.service-card--app .button {
-    grid-column: 1 / 3;
+.service-card__market-badge {
+    display: inline-flex;
+    grid-column: 1 / -1;
+    justify-self: start;
+    max-width: 100%;
+    border-radius: 12px;
+    transition: transform 180ms ease, box-shadow 180ms ease;
 }
 
-.service-card__qr {
-    grid-column: 3;
-    grid-row: 1 / 3;
-    padding: 0.4rem;
-    border-radius: 14px;
-    background: #ffffff;
+.service-card__market-badge:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
 }
 
-.service-card__qr img {
-    width: 5.7rem;
-    height: 5.7rem;
+.service-card__market-badge:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--blue-600) 35%, transparent);
+    outline-offset: 3px;
+}
+
+.service-card__market-badge img {
+    display: block;
+    width: 13.25rem;
+    max-width: 100%;
+    height: auto;
 }
 
 .faq-panel {
@@ -1429,17 +1437,9 @@ summary:focus-visible {
         grid-template-columns: auto minmax(0, 1fr);
     }
 
-    .service-card--app .button {
+    .service-card__market-badge {
         grid-column: 1 / -1;
-    }
-
-    .service-card__qr {
-        display: grid;
-        grid-column: 1 / -1;
-        grid-row: auto;
-        place-items: center;
-        justify-self: center;
-        margin-top: 0.15rem;
+        justify-self: start;
     }
 
     .service-card .button {

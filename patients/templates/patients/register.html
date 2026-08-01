@@ -463,16 +463,21 @@
                     </span>
                     <div>
                         <p class="eyebrow">اپلیکیشن هلسا</p>
-                        <h3>دانلود مستقیم فایل اندروید</h3>
-                        <p>لینک دانلود را باز کنید یا QR code را با دوربین گوشی اسکن کنید.</p>
+                        <h3>دانلود اپلیکیشن اندروید هلسا از بازار</h3>
+                        <p>برای نصب اپلیکیشن، روی نشان دریافت از بازار بزنید.</p>
                     </div>
-                    <a class="button button--secondary" href="{{ apk_download.url }}" download>دانلود هلسا</a>
-                    <a class="service-card__qr" href="{{ apk_download.url }}" aria-label="اسکن QR code دانلود اپلیکیشن">
+                    <a
+                        class="service-card__market-badge"
+                        href="{{ android_app_url }}"
+                        aria-label="دریافت اپلیکیشن اندروید هلسا از کافه‌بازار"
+                        data-track-click="apk_download"
+                        data-cta-location="app_card_cafebazaar"
+                    >
                         <img
-                            src="{{ apk_download.qr_url }}"
-                            alt="QR code دانلود اپلیکیشن هلسا"
-                            width="104"
-                            height="104"
+                            src="{% static 'patients/images/cafebazaar-badge.png' %}"
+                            alt="دریافت از بازار"
+                            width="421"
+                            height="125"
                             loading="lazy"
                         >
                     </a>
