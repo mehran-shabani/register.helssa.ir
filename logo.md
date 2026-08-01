@@ -20,6 +20,7 @@ patients/static/patients/images/
 | تصویر اصلی هیرو | `family-hero-1280.webp` | `1280×960` پیکسل | `patients/static/patients/images/family-hero-1280.webp` |
 | تصویر واکنش‌گرای هیرو | `family-hero-720.webp` | `720×540` پیکسل | `patients/static/patients/images/family-hero-720.webp` |
 | تصویر پیش‌نمایش لینک | `share-register.png` | افقی `1200×630` پیکسل | `patients/static/patients/images/share-register.png` |
+| نسخه افقی لوگو برای استفاده‌های اشتراکی | `share-logo.png` | افقی `1200×630` پیکسل | `patients/static/patients/images/share-logo.png` |
 
 ## چیزی که کاربران کنار لینک می‌بینند
 
