@@ -1,4 +1,4 @@
-Django==5.2.14
+Django==5.2.15
 kavenegar
 mysqlclient==2.2.8
 openpyxl==3.1.5
