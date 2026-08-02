@@ -195,6 +195,36 @@ MYSQL_PORT=3306
 MYSQL_CHARSET=utf8mb4
 ```
 
+### ورود خروجی JSON از PHPMyAdmin
+
+پس از اجرای migrationها، خروجی JSON کامل PHPMyAdmin را می‌توان مستقیماً وارد کرد:
+
+```powershell
+python manage.py import_phpmyadmin_json "C:\path\to\export.json"
+```
+
+این کامند فقط جدول‌های اپ `patients` را وارد می‌کند و جدول‌های کاربران، sessionها،
+permissionها و migrationهای موجود در خروجی را عمداً نادیده می‌گیرد. رکوردها با کلید
+اصلی ایجاد یا به‌روزرسانی می‌شوند، زمان‌های اصلی حفظ می‌شوند و هنگام ورود بیمار پیامک
+ثبت‌نام ارسال نمی‌شود.
+
+برای بررسی کامل فایل بدون ذخیره هیچ تغییری:
+
+```powershell
+python manage.py import_phpmyadmin_json "C:\path\to\export.json" --dry-run
+```
+
+اگر هدف جایگزینی کامل داده‌های فعلی اپ بیماران است، گزینه مخرب `--replace` را صریحاً
+اضافه کنید. بدون این گزینه، برخورد کلیدهای یکتا باعث لغو کامل تراکنش می‌شود:
+
+```powershell
+python manage.py import_phpmyadmin_json "C:\path\to\export.json" --replace
+```
+
+زمان‌های بدون timezone در خروجی PHPMyAdmin به‌صورت پیش‌فرض UTC در نظر گرفته می‌شوند.
+در صورت متفاوت‌بودن timezone دیتابیس مبدأ، مثلاً از
+`--source-timezone Asia/Tehran` استفاده کنید.
+
 ## پیامک کاوه‌نگار
 
 بعد از ثبت موفق بیمار، سیگنال `post_save` پیامک قالبی ثبت‌نام را ارسال می‌کند. در پنل ادمین نیز می‌توان بیماران را انتخاب کرد و اکشن ارسال پیامک «انجام شد» را اجرا کرد.
